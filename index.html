@@ -3557,7 +3557,11 @@ sb.auth.getSession().then(({ data }) => { if (!data.session) showLogin(); });
     return true;
   }
   async function fetchOrders() {
-    const since = new Date(Date.now() - 30 * 86400e3).toISOString();
+    // Erstes Laden: 30 Tage. Danach nur noch die letzten 2 Stunden vor der neuesten bekannten Bestellung
+    // (reicht fuer neue Bestellungen und nachgetragene Laender), statt jede Minute alles neu zu laden.
+    const cut = Date.now() - 30 * 86400e3; let newest = 0;
+    if (S.ready) for (const [k, o] of S.orders) { const t = Date.parse(o.created_at); if (t < cut) S.orders.delete(k); else if (t > newest) newest = t; }
+    const since = new Date(newest ? newest - 2 * 3600e3 : cut).toISOString();
     // seitenweise holen: die API liefert höchstens 1000 Zeilen je Anfrage
     let rows = [], error = null;
     try {
