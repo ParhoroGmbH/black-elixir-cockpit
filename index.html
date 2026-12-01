@@ -3351,15 +3351,15 @@ sb.auth.getSession().then(({ data }) => { if (!data.session) showLogin(); });
   "use strict";
   const root = document.getElementById("liveGlobe"); if (!root) return;
   [
-    ["Live-Bestellungen · Shopify", "Live orders · Shopify", "الطلبات المباشرة · Shopify"],
+    ["Live-Bestellungen · Shopify + Amazon", "Live orders · Shopify + Amazon", "الطلبات المباشرة · Shopify + Amazon"],
     ["Live", "Live", "مباشر"],
     ["Noch nicht verbunden", "Not connected yet", "لسا مو موصول"],
     ["Ton einschalten", "Turn sound on", "شغّل الصوت"],
     ["Ton an · stumm schalten", "Sound on · mute", "الصوت شغّال · اكتمه"],
     ["Klang", "Chime", "الرنة"],
     ["Klang 1", "Chime 1", "رنة 1"], ["Klang 2", "Chime 2", "رنة 2"], ["Klang 3", "Chime 3", "رنة 3"],
-    ["Shopify-Bestellungen heute", "Shopify orders today", "طلبات Shopify اليوم"],
-    ["Shopify-Summe heute", "Shopify total today", "مجموع Shopify اليوم"],
+    ["Live-Bestellungen heute", "Live orders today", "الطلبات المباشرة اليوم"],
+    ["Live-Summe heute", "Live total today", "مجموع المباشر اليوم"],
     ["Zuletzt eingegangen", "Latest orders", "آخر الطلبات"],
     ["Länder · 30 Tage", "Countries · 30 days", "البلدان · 30 يوم"],
     ["Neue Bestellung", "New order", "طلب جديد"],
@@ -3531,17 +3531,17 @@ sb.auth.getSession().then(({ data }) => { if (!data.session) showLogin(); });
     el("lgN").textContent = S.connected ? String(t.length) : "–";
     el("lgSum").textContent = S.connected ? eur(t.reduce((s, o) => s + (Number(o.total) || 0), 0)) : "–";
     const empty = () => { const e = document.createElement("li"); e.textContent = T("Noch keine Daten."); return e; };
-    el("lgLast").replaceChildren(...(all.length ? all.slice(0, 5).map(o => li(cname(o.country), hm(o.created_at), eur(o.total, 2), o.order_ref === newId ? "new" : "")) : [empty()]));
+    el("lgLast").replaceChildren(...(all.length ? all.slice(0, 5).map(o => li(cname(o.country), (o.channel || "Shopify") + " · " + hm(o.created_at), eur(o.total, 2), o.order_ref === newId ? "new" : "")) : [empty()]));
     const per = countries().slice(0, 4);
     el("lgTop").replaceChildren(...(per.length ? per.map(c => li(cname(c.cc), "", String(c.n))) : [empty()]));
   }
   function labels() {
     const set = (id, k) => { el(id).textContent = T(k); };
-    set("lgTitle", "Live-Bestellungen · Shopify"); set("lgState", S.connected ? "Live" : "Noch nicht verbunden");
+    set("lgTitle", "Live-Bestellungen · Shopify + Amazon"); set("lgState", S.connected ? "Live" : "Noch nicht verbunden");
     el("lgState").classList.toggle("on", S.connected);
     set("lgSound", soundOn ? "Ton an · stumm schalten" : "Ton einschalten"); el("lgSound").setAttribute("aria-pressed", String(soundOn));
     set("lgToneLbl", "Klang"); [...el("lgTone").options].forEach((o, i) => { o.textContent = T("Klang " + (i + 1)); });
-    set("lgNLbl", "Shopify-Bestellungen heute"); set("lgSumLbl", "Shopify-Summe heute"); set("lgLastLbl", "Zuletzt eingegangen"); set("lgTopLbl", "Länder · 30 Tage");
+    set("lgNLbl", "Live-Bestellungen heute"); set("lgSumLbl", "Live-Summe heute"); set("lgLastLbl", "Zuletzt eingegangen"); set("lgTopLbl", "Länder · 30 Tage");
   }
   function add(row, live) {
     if (!row || !row.order_ref || !row.created_at) return false;
@@ -3551,7 +3551,7 @@ sb.auth.getSession().then(({ data }) => { if (!data.session) showLogin(); });
     if (known || !live || Date.now() - Date.parse(row.created_at) > 15 * 60000) return false;
     S.pulses.push({ cc: row.country, t0: performance.now() });
     if (CC[row.country]) { S.target = [CC[row.country][0], Math.max(-55, Math.min(55, CC[row.country][1] - 12))]; S.hold = 0; if (reduce) { S.lon = S.target[0]; S.lat = S.target[1]; } }
-    const toast = el("lgToast"); toast.textContent = T("Neue Bestellung") + " · " + cname(row.country) + " · " + eur(row.total, 2);
+    const toast = el("lgToast"); toast.textContent = T("Neue Bestellung") + " · " + (row.channel || "Shopify") + " · " + cname(row.country) + " · " + eur(row.total, 2);
     toast.classList.add("show"); clearTimeout(S.toastT); S.toastT = setTimeout(() => toast.classList.remove("show"), 5000);
     chime(); if (reduce) draw(performance.now());
     return true;
@@ -3562,7 +3562,7 @@ sb.auth.getSession().then(({ data }) => { if (!data.session) showLogin(); });
     let rows = [], error = null;
     try {
       for (let from = 0; ; from += 1000) {
-        const r = await sb.from("live_orders").select("order_ref,country,total,created_at").gte("created_at", since).order("created_at", { ascending: false }).range(from, from + 999);
+        const r = await sb.from("live_orders").select("order_ref,channel,country,total,created_at").gte("created_at", since).order("created_at", { ascending: false }).range(from, from + 999);
         if (r.error) { error = r.error; break; }
         rows = rows.concat(r.data || []);
         if ((r.data || []).length < 1000) break;
