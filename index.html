@@ -1087,6 +1087,72 @@ html[dir=rtl] .auf-foto-item button{right:auto;left:2px}
 .mp-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 .mp-links a.exp-btn{text-decoration:none;min-height:34px}
 </style>
+<style id="zeitfilter-und-glanz">
+/* =====================================================================
+   BLACK ELIXIR · Zeitfilter + Feinschliff (01.12.2026) – letzte Ebene, nur Optik.
+   Baut auf „Luxus" auf (warmes Schwarz bzw. Elfenbein, Champagner-Gold).
+   Keine neue Schrift, kein neues Paket, keine Änderung an der CSP.
+   Jede Bewegung hört bei „prefers-reduced-motion" auf.
+   ===================================================================== */
+
+/* ---------- Leiste für den Zeitfilter ---------- */
+.rangebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:10px 14px;border-radius:16px;
+  background:var(--g-bg);border:1px solid var(--g-edge);box-shadow:var(--g-hi),var(--g-sh);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+.rangebar .range-t{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600}
+html[dir=rtl] .rangebar .range-t{letter-spacing:0;text-transform:none;font-size:12.5px}
+.rangebar .range-info{margin-inline-start:auto;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+#rangeSeg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:999px;
+  background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 18%,transparent)}
+#rangeSeg button{border:0;background:transparent;border-radius:999px;padding:7px 14px;min-height:36px;
+  font-size:13px;font-weight:500;color:var(--mut);transition:color .25s,background .25s,box-shadow .25s}
+#rangeSeg button:hover{color:var(--txt);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+#rangeSeg button.on{color:#fff;background:var(--acc);font-weight:600;box-shadow:0 4px 14px -6px color-mix(in srgb,var(--acc) 85%,transparent)}
+html[data-theme=dark] #rangeSeg button.on{color:#1a1408}
+#rangeSeg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sheet.is-home #rangeBar{order:3}
+@media(max-width:520px){
+  .rangebar{padding:8px 10px;gap:8px}
+  .rangebar .range-info{margin-inline-start:0;order:3;width:100%}
+  /* zwei saubere Reihen à drei statt einer einzelnen Taste in der zweiten Zeile */
+  #rangeSeg{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #rangeSeg button{padding:8px 4px;font-size:12px;min-height:40px}
+}
+
+/* ---------- Hinweis auf Karten, die der Filter bewusst nicht bewegt ---------- */
+.rng-tag{margin-inline-start:auto;flex:none;font-size:10.5px;font-weight:600;letter-spacing:.06em;white-space:nowrap;
+  padding:3px 9px;border-radius:999px;color:var(--mut);
+  background:color-mix(in srgb,var(--txt) 7%,transparent);border:1px solid var(--g-edge)}
+html[dir=rtl] .rng-tag{letter-spacing:0}
+.sec-h .rng-tag{margin-inline-start:12px}
+
+/* ---------- Gewählter Zeitraum im Diagramm ---------- */
+#chart .c-band{fill:color-mix(in srgb,var(--acc) 7%,transparent)}
+
+/* ---------- Auftritt: Karten steigen beim Laden und beim Filterwechsel kurz auf ---------- */
+@keyframes beRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.intro .card:not(.area-off),body.intro .urgent,body.intro .rangebar{animation:beRise .45s cubic-bezier(.2,.7,.2,1) both}
+body.intro #kpis>.card:nth-child(1){animation-delay:.03s}
+body.intro #kpis>.card:nth-child(2){animation-delay:.07s}
+body.intro #kpis>.card:nth-child(3){animation-delay:.11s}
+body.intro #kpis>.card:nth-child(4){animation-delay:.15s}
+body.intro #homeStrip>.card{animation-delay:.18s}
+
+/* ---------- Kennzahl-Karten: feine Goldkante oben ---------- */
+#kpis>.card{position:relative;overflow:hidden}
+#kpis>.card::after{content:"";display:block;position:absolute;left:18px;right:18px;top:0;height:1px;pointer-events:none;opacity:.7;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acc) 75%,transparent),transparent)}
+
+/* ---------- Ruhige Übergänge ---------- */
+.kpi .v,.pt-v,.mpt-v{transition:color .3s}
+.tbl tbody tr{transition:background .18s}
+.tbl tbody tr:hover td{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+
+@media (prefers-reduced-motion:reduce){
+  body.intro .card,body.intro .urgent,body.intro .rangebar{animation:none!important}
+  #rangeSeg button,.kpi .v,.tbl tbody tr{transition:none}
+}
+</style>
 <body class="bx intro">
 
 <!-- LOGIN -->
@@ -1168,6 +1234,12 @@ html[dir=rtl] .auf-foto-item button{right:auto;left:2px}
   </div>
   <div id="banner" class="banner hidden"></div>
   <div class="areabar hidden" id="areaBar"><button type="button" id="areaBack">‹ Übersicht</button><h2 id="areaTitle"></h2></div>
+  <!-- Zeitfilter: gilt für die ganze Seite -->
+  <div class="rangebar" id="rangeBar">
+    <span class="range-t" id="rangeT">Zeitraum</span>
+    <div class="seg" id="rangeSeg" role="group" aria-label="Zeitraum"></div>
+    <span class="range-info" id="rangeInfo"></span>
+  </div>
 
   <main>
   <div class="dash">
@@ -1196,12 +1268,12 @@ html[dir=rtl] .auf-foto-item button{right:auto;left:2px}
     <div id="kpis" style="display:contents"></div>
     <div id="homeStrip" style="display:contents"></div>
 
-    <div class="card s12" id="card-plat"><h3>Umsatz je Plattform · 30 Tage <span class="sub">Anteil, Verlauf und Trend (7 volle Tage vs. Vorwoche)</span></h3>
+    <div class="card s12" id="card-plat"><h3>Umsatz je Plattform <span class="sub" id="platSub"></span></h3>
       <div class="share" id="shareBar" role="img" aria-label="Umsatzanteil je Plattform"></div>
       <div class="ptiles" id="platTiles"></div>
       <div class="note" id="platNote"></div>
     </div>
-    <div class="card s8 m12"><h3>Tagesumsatz netto · 30 Tage <span class="sub">Verlauf netto · zeigen oder antippen für die Aufteilung je Plattform</span></h3><div class="legend" id="chartLegend"></div><div id="chart"></div></div>
+    <div class="card s8 m12"><h3>Tagesumsatz netto <span class="sub" id="chartSub"></span></h3><div class="legend" id="chartLegend"></div><div id="chart"></div></div>
     <div class="card s4 m12"><h3>Umsatz je Kanal</h3><div class="seg" id="segPeriod"></div><div class="scroll"><table class="tbl" id="tblChannels"></table></div><div class="note" id="chNote"></div></div>
 
     <div class="sec-h t-bills" id="sec-bills"><h2 class="metal">Rechnungen &amp; Zahlungserinnerungen</h2><span class="rule"></span><span class="fresh" id="fr-bills"></span></div>
@@ -1220,7 +1292,7 @@ html[dir=rtl] .auf-foto-item button{right:auto;left:2px}
     <div class="card s4 m12" id="card-kpiList"><h3>Unbezahlt / ohne Sendungsnummer <span id="f-kpi"></span></h3><div class="scroll tall"><table class="tbl" id="tblKpiList"></table></div></div>
 
     <div class="sec-h t-ship" id="sec-mp"><h2 class="metal">Marktplätze · Kontozustand</h2><span class="rule"></span><span class="fresh" id="fr-mp"></span></div>
-    <div class="card s12" id="card-mp"><h3>Hinweise der Plattformen <span class="sub">aus den Plattform-Mails der letzten 30 Tage · Sperrungen, Verstöße, deaktivierte Angebote, Kundennachrichten</span> <span id="f-mp"></span></h3>
+    <div class="card s12" id="card-mp"><h3>Hinweise der Plattformen <span class="sub" id="mpSub"></span> <span id="f-mp"></span></h3>
       <div class="mp-links" id="mpLinks"></div>
       <div class="mpgrid" id="mpTiles"></div><div class="scroll tall" style="margin-top:14px"><table class="tbl" id="tblMp"></table></div>
       <div class="note">Quelle: IONOS/Gmail-Postfächer (alle 30 Min.). Ohne Plattform-API: zeigt, was Amazon, eBay, OTTO, Kaufland, TikTok Shop und idealo per E-Mail melden. Gleiche Meldungen zählen einmal. Rot = Konto-Hinweis in den letzten 7 Tagen, Gelb = in 30 Tagen.</div></div>
@@ -1233,7 +1305,7 @@ html[dir=rtl] .auf-foto-item button{right:auto;left:2px}
 
     <div class="sec-h t-mail" id="sec-tp"><h2 class="metal">Aufgaben &amp; Postfach</h2><span class="rule"></span><span class="fresh" id="fr-tasks"></span></div>
     <div class="card s8 m12" id="sec-tasks"><h3>Aufgaben <span id="f-tasks"></span></h3><div class="scroll tall"><table class="tbl" id="tblTasks"></table></div></div>
-    <div class="card s4 m12" id="sec-inbox"><h3>Postfach · Kategorien 7 Tage</h3><div id="inboxCats"></div></div>
+    <div class="card s4 m12" id="sec-inbox"><h3>Postfach · Kategorien <span class="sub" id="inboxSub"></span></h3><div id="inboxCats"></div></div>
     <div class="card s12" id="card-inbox"><h3>Neueste E-Mails <span id="f-inbox"></span></h3><div class="scroll tall"><table class="tbl" id="tblInbox"></table></div></div>
 
     <div class="sec-h t-sales" id="sec-prod"><h2 class="metal">Produkte · 30 Tage</h2><span class="rule"></span></div>
@@ -1266,6 +1338,8 @@ html[dir=rtl] .auf-foto-item button{right:auto;left:2px}
 const SUPABASE_URL = "https://avsjxexvqgrgxeujkbei.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_FU-6ETMXplk_GM_IqbxNuA_UBat5Jld";
 const TZ = "Europe/Berlin";
+// Wie weit zurück geholt wird. Deckt den größten Zeitfilter ab; alles Weitere wird im Browser gefiltert.
+const WIN_DAYS = 90;
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
@@ -1276,8 +1350,14 @@ const eur = (v, d = 0) => (Number(v) || 0).toLocaleString("de-DE", { style: "cur
 const num = (v) => (Number(v) || 0).toLocaleString("de-DE");
 const fmtDT = (s) => s ? new Intl.DateTimeFormat("de-DE", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(s)) : "–";
 const fmtD = (s) => s ? new Date(s + "T12:00:00Z").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) : "–";
-const berlinDate = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+// Formatierer einmal anlegen: berlinDate() läuft beim Filtern über tausende Zeilen.
+const BERLIN_FMT = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+const berlinDate = (d = new Date()) => BERLIN_FMT.format(d);
 const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+// Tag (Europe/Berlin) zu einem Zeitstempel – als Text, damit Vergleiche ohne Zeitzonen-Rechnerei gehen.
+const tsDay = (ts) => { if (!ts) return ""; const d = new Date(ts); return isNaN(d) ? "" : berlinDate(d); };
+const dayDiff = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 864e5);
+const daysList = (from, to) => { const out = []; for (let d = from; d <= to && out.length < 400; d = addDays(d, 1)) out.push(d); return out; };
 const ago = (s) => { if (!s) return Infinity; return (Date.now() - new Date(s).getTime()) / 60000; };
 const agoTxt = (m) => m === Infinity ? "nie" : m < 60 ? Math.round(m) + " Min." : m < 2880 ? Math.round(m / 60) + " Std." : Math.round(m / 1440) + " Tg.";
 // Plattform-Farben: feste Reihenfolge, Werte als CSS-Variablen je Theme (--p-…), siehe <style>.
@@ -1486,6 +1566,58 @@ const TT = (s, v) => T(s).replace(/\{(\w+)\}/g, (_, k) => v[k]);
   ["Fehler", "Error", "خطأ"],
   ["„Verbinden“ bringt dich zur richtigen Stelle; verbunden wird es erst, wenn du dort den Schlüssel holst und ihn mir zum Eintragen gibst.", "“Connect” takes you to the right place; it is only connected once you get the key there and enter it.", "زر الربط يوديك على المكان الصحيح؛ ولا يصير الربط إلا لما تجيب المفتاح من هناك وتدخله."],
 ].forEach(([de, en, ar]) => { I18N.en[de] = en; I18N.ar[de] = ar; });
+// Zeitfilter und die Texte, die mit ihm dazugekommen sind
+[
+  ["Zeitraum", "Period", "الفترة"],
+  ["Gestern", "Yesterday", "أمس"],
+  ["Dieser Monat", "This month", "هذا الشهر"],
+  ["Alles", "All time", "كل الوقت"],
+  ["Stand jetzt", "as of now", "الوضع الآن"],
+  ["feste 30 Tage", "fixed 30 days", "ثابت 30 يوم"],
+  ["Momentaufnahme – ändert sich mit dem Zeitfilter nicht.", "A snapshot – the period filter does not change it.", "لقطة للحظة – لا يغيّرها فلتر الفترة."],
+  ["Kommt als fertiger 30-Tage-Wert aus Supabase.", "Arrives from Supabase as a ready-made 30-day figure.", "يصل من Supabase كقيمة جاهزة لـ30 يوم."],
+  ["Bestellungen", "Orders", "الطلبات"],
+  ["Ø Bestellwert", "Avg. order value", "متوسط قيمة الطلب"],
+  ["Bester Tag", "Best day", "أفضل يوم"],
+  ["Ø {x} je Tag", "{x} per day on average", "بمعدل {x} يومياً"],
+  ["Kein Vergleich bei „Alles“", "No comparison for “All time”", "لا مقارنة مع «كل الوقت»"],
+  ["Trend = {x} gegen den gleich langen Zeitraum davor. ", "Trend = {x} against the preceding period of equal length. ", "الاتجاه = {x} مقابل فترة مماثلة قبلها. "],
+  ["Bei „Alles“ gibt es keinen Vergleichszeitraum. ", "“All time” has no comparison period. ", "«كل الوقت» ما إلها فترة للمقارنة. "],
+  ["Gestrichelt = laufender Tag.", "Dashed = day in progress.", "المتقطّع = اليوم الجاري."],
+  ["zeigen oder antippen für die Aufteilung je Plattform", "hover or tap for the split by platform", "مرّر أو انقر للتوزيع حسب المنصة"],
+  ["Umsatz je Plattform", "Sales by platform", "المبيعات حسب المنصة"],
+  ["Tagesumsatz netto", "Daily net sales", "صافي المبيعات اليومية"],
+  ["Postfach · Kategorien", "Inbox · categories", "البريد · التصنيفات"],
+  ["Kanal", "Channel", "القناة"], ["Netto", "Net", "صافي"], ["Best.", "Orders", "طلبات"], ["Anteil", "Share", "الحصة"], ["Trend", "Trend", "الاتجاه"],
+  ["heute", "today", "اليوم"],
+  ["heute ist ein laufender Tag", "today is still in progress", "اليوم لم ينتهِ بعد"],
+  ["Keine Umsätze im Zeitraum.", "No sales in this period.", "لا مبيعات في هذه الفترة."],
+  ["nie gelaufen", "never ran", "لم يعمل أبداً"],
+  ["veraltet", "outdated", "قديم"],
+  ["einmalig", "one-off", "لمرة واحدة"],
+  ["Mahnungen", "Dunning letters", "إنذارات الدفع"],
+  ["Rechnungen (alle)", "Invoices (all)", "الفواتير (الكل)"],
+  ["Quellen", "Sources", "المصادر"],
+  ["Meldungen", "notices", "تنبيه"],
+  ["in 7 T", "in 7 d", "خلال 7 أيام"],
+  ["Kundennachr. 7 T", "customer msgs 7 d", "رسائل زبائن 7 أيام"],
+  ["Keine Konto-Hinweise", "No account notices", "لا تنبيهات على الحساب"],
+  ["Handeln", "Act now", "تحرّك"], ["Beobachten", "Watch", "راقب"], ["In Ordnung", "All good", "سليم"],
+  ["Netzwerk", "Network", "الشبكة"], ["Follower", "Followers", "متابعون"],
+  ["Reichweite", "Reach", "الوصول"], ["Interaktionen", "Interactions", "التفاعلات"],
+  ["Noch keine Social-Daten im Cockpit.", "No social data in the Cockpit yet.", "لا توجد بيانات تواصل اجتماعي بعد."],
+  ["Klicks", "Clicks", "نقرات"], ["Kosten", "Cost", "التكلفة"], ["Umsatz", "Revenue", "المبيعات"],
+  ["Klicks je Tag", "Clicks per day", "النقرات يومياً"],
+  ["Bericht liefert Kosten noch nicht je Tag", "The report does not yet provide cost per day", "التقرير ما بيعطي التكلفة يومياً بعد"],
+  ["Sitzungen heute", "Sessions today", "الجلسات اليوم"],
+  ["Sitzungen", "Sessions", "الجلسات"], ["Conversion", "Conversion", "التحويل"],
+  ["Warenkorb → Kasse", "Cart → checkout", "السلة ← الدفع"],
+  ["abgeschlossen", "completed", "مكتملة"], ["Vorperiode", "Previous period", "الفترة السابقة"],
+  ["Sitzungen je Tag", "Sessions per day", "الجلسات يومياً"],
+  ["Sperrungen, Verstöße, deaktivierte Angebote, Kundennachrichten", "suspensions, violations, deactivated listings, customer messages", "تعليق الحساب، مخالفات، عروض معطّلة، رسائل زبائن"],
+  ["Keine Konto-Hinweise im Zeitraum.", "No account notices in this period.", "لا تنبيهات على الحسابات في هذه الفترة."],
+  ["Hinweise der Plattformen", "Platform notices", "تنبيهات المنصات"],
+].forEach(([de, en, ar]) => { I18N.en[de] = en; I18N.ar[de] = ar; });
 const I18N_SEL = ".side .lbl, .side .nl, .sec-h h2, .card h3, #card-frei h3 .sub, #card-auftrag h3 .sub, #card-auftraege h3 .sub, .auf label, .auf label .sub, .auf-foto-add span, .usum .t, #btnRefresh .tx, #btnLogout .tx, .modeBtn .tx, #aufSend, #aufPrio option, #aufLang option";
 const i18nOrig = new WeakMap();
 function applyStatic() {
@@ -1663,7 +1795,61 @@ sb.auth.onAuthStateChange((_evt, session) => {
 document.addEventListener("visibilitychange", () => { if (!document.hidden && timer) load(); });
 
 // ---------- Daten ----------
-const state = { period: "30", sales: [], today: "", d: null, focus: null, err: {} };
+const state = { period: "30", range: "d30", sales: [], today: "", d: null, focus: null, err: {} };
+
+// ---------- Zeitfilter ----------
+// Ein Filter für die ganze Seite. Er gilt für alles, was ein eigenes Datum je Zeile hat.
+// Bestand, offene Bestellungen, unbezahlt/ohne Sendungsnummer, Sync und Tools sind Momentaufnahmen
+// ("Stand jetzt") und ändern sich mit dem Filter nicht – sie bekommen stattdessen einen Hinweis.
+// „Was ist dringend?", der Herzschlag und die Zähler in der Seitenleiste bleiben bewusst ungefiltert:
+// sie sollen immer die Lage jetzt zeigen, egal welcher Zeitraum eingestellt ist.
+const RANGES = [
+  { k: "today",     lbl: "Heute" },
+  { k: "yesterday", lbl: "Gestern" },
+  { k: "d7",        lbl: "7 Tage" },
+  { k: "month",     lbl: "Dieser Monat" },
+  { k: "d30",       lbl: "30 Tage" },
+  { k: "all",       lbl: "Alles" },
+];
+const rangeLbl = (k = state.range) => T((RANGES.find(r => r.k === k) || RANGES[4]).lbl);
+function rangeDays(k = state.range) {
+  const t = state.today || berlinDate();
+  switch (k) {
+    case "today":     return [t, t];
+    case "yesterday": return [addDays(t, -1), addDays(t, -1)];
+    case "d7":        return [addDays(t, -6), t];
+    case "month":     return [t.slice(0, 8) + "01", t];
+    case "all":       return [(state.sales && state.sales.length ? state.sales[0].day : addDays(t, -(WIN_DAYS - 1))), t];
+    default:          return [addDays(t, -29), t];
+  }
+}
+// Vorperiode: gleich lang, direkt davor. Für "Alles" gibt es keine.
+function prevDays(from, to) {
+  if (state.range === "all") return null;
+  const n = dayDiff(from, to) + 1;
+  return [addDays(from, -n), addDays(from, -1)];
+}
+const inDay = (d, from, to) => !!d && d >= from && d <= to;
+// Zeilen mit Zeitstempel bekommen beim Laden einmal ihren Berliner Tag (_day), damit das
+// Filtern danach ein reiner Textvergleich ist und nicht bei jedem Zeichnen neu gerechnet wird.
+function stampDays(rows, field) { (rows || []).forEach(r => { if (r && r._day === undefined) r._day = tsDay(r[field]); }); return rows || []; }
+try { const r = localStorage.getItem("be-range"); if (RANGES.some(x => x.k === r)) state.range = r; } catch (e) {}
+function renderRangeBar() {
+  const seg = $("rangeSeg"); if (!seg) return;
+  seg.innerHTML = RANGES.map(r => `<button type="button" data-r="${r.k}" class="${state.range === r.k ? "on" : ""}" aria-pressed="${state.range === r.k}">${esc(T(r.lbl))}</button>`).join("");
+  seg.querySelectorAll("button").forEach(b => b.onclick = () => setRange(b.dataset.r));
+  const [f, t] = rangeDays();
+  $("rangeT").textContent = T("Zeitraum");
+  $("rangeInfo").innerHTML = `<bdi dir="ltr">${esc(f === t ? fmtD(f) : fmtD(f) + " – " + fmtD(t))}</bdi>`;
+}
+function setRange(k) {
+  if (k === state.range) return;
+  state.range = k;
+  try { localStorage.setItem("be-range", k); } catch (e) {}
+  state.counted = false;              // Zahlen und Diagramm laufen beim Wechsel neu an
+  document.body.classList.add("intro");
+  renderAll();
+}
 // Jede Quelle einzeln laden: ein Fehler legt nicht das ganze Cockpit lahm.
 const res = (p) => p.then(r => { if (r.error) throw r.error; return r.data || []; });
 // 15 s Zeitlimit je Quelle: eine hängende Abfrage hält sonst das ganze Cockpit auf
@@ -1680,29 +1866,35 @@ async function load() {
     else if (ae || allowed !== true) warn = "Dieses Konto ist für das Cockpit nicht freigegeben. Bitte mit der freigegebenen E-Mail anmelden.";
 
     const today = berlinDate(); state.today = today; state.err = {};
-    const from60 = addDays(today, -60), mailFrom = new Date(Date.now() - 30 * 864e5).toISOString();
-    const [sales, prod, inv, oo, inbox, bills, tasks, social, runs, conn, kpi, dhl, traffic, idealo, qogita, tools, sig, mp, ship, frei, auftr, eanRows] = await Promise.all([
+    // Ein gemeinsames Fenster für alles (WIN_DAYS). Die Tages-Tabellen sind klein, darum wird
+    // einmal großzügig geholt und danach im Browser gefiltert – so kostet ein Zeitfilter keine neue Abfrage.
+    const from60 = addDays(today, -WIN_DAYS), mailFrom = new Date(Date.now() - WIN_DAYS * 864e5).toISOString();
+    const [sales, prod, inv, oo, inbox, tasks, social, runs, runsD, conn, kpi, dhl, traffic, idealo, qogita, tools, sig, ship, frei, auftr, eanRows] = await Promise.all([
       safe("sales", fetchAll(() => sb.from("sales_daily").select("day,channel,orders,net_sales").gte("day", from60).order("day"))),
       safe("prod", fetchAll(() => sb.from("product_sales_30d").select("product,channel,net_sales,orders").order("product").order("channel"))),
       safe("inv", fetchAll(() => sb.from("inventory").select("product,source,title,stock,sold_30d,stock_value,sku,unit_cost,ean").eq("source", "jtl").order("product"))),
       safe("oo", fetchAll(() => sb.from("open_orders").select("order_ref,channel,created_at,items,total,financial_status").eq("is_open", true).order("created_at"))),
-      safe("inbox", res(sb.from("inbox").select("thread_id,mailbox,category,sender,subject,received_at,messages").order("received_at", { ascending: false }).limit(300))),
-      safe("bills", res(sb.from("inbox").select("thread_id,mailbox,category,sender,subject,received_at,messages,anhaenge")
-        .or("category.ilike.%rechnung%,category.ilike.%mahnung%,category.ilike.%zahlung%,subject.ilike.%mahnung%,subject.ilike.%zahlungserinnerung%")
-        .gte("received_at", mailFrom).order("received_at", { ascending: false }).limit(300))),
+      // Ein einziger Postfach-Abruf für alles (Postfach, Rechnungen, Marktplatz-Hinweise).
+      // Vorher waren es drei Abfragen mit festen Obergrenzen (300/300/1500) – die wurden erreicht
+      // und haben Zahlen stillschweigend abgeschnitten.
+      safe("inbox", fetchAll(() => sb.from("inbox").select("thread_id,mailbox,category,sender,subject,received_at,messages,anhaenge")
+        .gte("received_at", mailFrom).order("received_at", { ascending: false }))),
       safe("tasks", fetchAll(() => sb.from("tasks").select("key,source,nr,platform,topic,priority,status,who,next_step,due").order("due", { ascending: true, nullsFirst: false }))),
-      safe("social", res(sb.from("social_daily").select("day,network,followers,reach,content,interactions,followers_gained").gte("day", addDays(today, -60)).order("day"))),
+      safe("social", res(sb.from("social_daily").select("day,network,followers,reach,content,interactions,followers_gained").gte("day", from60).order("day"))),
       safe("runs", res(sb.from("sync_runs").select("source,started_at,finished_at,ok,rows_written,message").order("finished_at", { ascending: false, nullsFirst: false }).limit(300))),
+      // Die neuesten 300 Läufe decken nur wenige Stunden ab und enthalten nur die schnellen Quellen.
+      // Die Tagesquellen brauchen darum einen eigenen, kleinen Abruf – sonst sind sie im Cockpit unsichtbar.
+      safe("runsD", res(sb.from("sync_runs").select("source,started_at,finished_at,ok,rows_written,message")
+        .in("source", ["gmail", "notion", "social", "quellen", "dhl_status"]).order("finished_at", { ascending: false, nullsFirst: false }).limit(60))),
       safe("conn", res(sb.from("channel_status").select("channel,kind,status,note,updated_at"))),
       safe("kpi", fetchAll(() => sb.from("channel_kpi_daily").select("day,channel,kpi,anzahl,order_refs,aeltester").order("day").order("channel").order("kpi"))),
       safe("dhl", res(sb.from("dhl_cases").select("case_key,sendung,anliegen,ticket,order_ref,kanal,problem,status,betrag_gefordert_eur,betrag_erstattet_eur,eroeffnet,letztes_ereignis_at,letztes_ereignis,naechster_schritt,fetched_at").order("letztes_ereignis_at", { ascending: false, nullsFirst: false }).limit(200))),
       safe("traffic", res(sb.from("traffic_daily").select("day,source,sessions,visitors,cart_sessions,checkout_sessions,completed_sessions,conversion_rate").gte("day", from60).order("day"))),
-      safe("idealo", res(sb.from("idealo_daily").select("day,clicks,cost_eur,orders,revenue_eur,budget_used_mtd_eur,budget_cap_eur,fetched_at").gte("day", from60).order("day"))),
+      safe("idealo", fetchAll(() => sb.from("idealo_daily").select("day,clicks,cost_eur,orders,revenue_eur,budget_used_mtd_eur,budget_cap_eur,fetched_at").gte("day", from60).order("day"))),
       safe("qogita", res(sb.from("qogita_daily").select("day,item,anzahl,betrag_eur,status,note,fetched_at").order("day", { ascending: false }).limit(200))),
       safe("tools", res(sb.from("tool_usage").select("vendor,item,amount,unit,action,at,fetched_at").order("at", { ascending: false }).limit(300))),
       safe("sig", res(sb.from("bot_quellen_signale").select("quelle,signal,schwere,received_at,mailbox,absender_domain,betreff,thread_id").order("received_at", { ascending: false }).limit(500))),
-      safe("mp", res(sb.from("inbox").select("thread_id,mailbox,category,sender,subject,received_at").eq("category", "Marktplatz").gte("received_at", mailFrom).order("received_at", { ascending: false }).limit(1500))),
-      safe("ship", fetchAll(() => sb.from("shipments").select("number,order_ref,channel,carrier,status,shipped_at,in_transit_at,delivered_at,eta").gte("shipped_at", new Date(Date.now() - 35 * 864e5).toISOString()).order("shipped_at", { ascending: false }).order("number"))),
+      safe("ship", fetchAll(() => sb.from("shipments").select("number,order_ref,channel,carrier,status,shipped_at,in_transit_at,delivered_at,eta").gte("shipped_at", mailFrom).order("shipped_at", { ascending: false }).order("number"))),
       safe("frei", res(sb.from("freigaben").select("id,erstellt_at,bot,typ,titel,details,bezug,status,entschieden_at,kommentar,ausgefuehrt_at,ergebnis,anhaenge").order("erstellt_at", { ascending: false }).limit(200))),
       safe("auftr", res(sb.from("auftraege").select("id,erstellt_at,bot,auftrag,prioritaet,faellig,status,antwort,aktualisiert_at,bilder").order("erstellt_at", { ascending: false }).limit(200))),
       safe("ean", fetchAll(() => sb.from("artikel_ean").select("sku,ean,updated_at").order("sku"))),
@@ -1710,7 +1902,17 @@ async function load() {
     // EAN je Artikelnummer (aus Shopify-Barcodes) an die JTL-Artikel hängen; JTL-eigene EAN hat Vorrang
     { state.eanAt = (eanRows || []).reduce((m, r) => r.updated_at && (!m || new Date(r.updated_at) > new Date(m)) ? r.updated_at : m, null); const eanBy = {}; (eanRows || []).forEach(r => eanBy[r.sku] = r.ean); (inv || []).forEach(r => { if (!r.ean) r.ean = eanBy[r.sku] || null; }); }
     state.sales = sales;
-    state.d = { prod, inv, oo, inbox, bills: bills.filter(r => isMahn(r) || isBill(r) || isPay(r)), tasks, social, runs, conn, kpi, dhl, traffic, idealo, qogita, tools, sig, mp, ship, frei, auftr };
+    // Rechnungen und Marktplatz-Hinweise kommen jetzt aus demselben Postfach-Abruf.
+    // Fällt das Postfach aus, gelten beide ebenfalls als nicht geladen.
+    if (state.err.inbox) { state.err.bills = state.err.mp = state.err.inbox; }
+    const mp = inbox.filter(r => r.category === "Marktplatz");
+    const bills = inbox.filter(r => /rechnung|mahnung|zahlung/i.test(r.category || "") || /mahnung|zahlungserinnerung/i.test(r.subject || ""));
+    const allRuns = runs.concat(runsD || []);
+    // Berliner Tag je Zeile einmal vormerken (für den Zeitfilter)
+    stampDays(inbox, "received_at"); stampDays(ship, "shipped_at"); stampDays(sig, "received_at");
+    stampDays(dhl, "letztes_ereignis_at"); stampDays(oo, "created_at");
+    stampDays(frei, "erstellt_at"); stampDays(auftr, "erstellt_at");
+    state.d = { prod, inv, oo, inbox, bills: bills.filter(r => isMahn(r) || isBill(r) || isPay(r)), tasks, social, runs: allRuns, conn, kpi, dhl, traffic, idealo, qogita, tools, sig, mp, ship, frei, auftr };
     renderAll();
     if (state.capHit) warn = (warn ? warn + " " : "") + "Hinweis: Ein Datenabruf hat das Limit von 20.000 Zeilen erreicht, Zahlen können unvollständig sein.";
     const failed = Object.keys(state.err);
@@ -1738,9 +1940,11 @@ function renderAll() {
   state.U = computeUrgent(d);
   // Jeder Abschnitt einzeln abgesichert: ein Fehler in einem Abschnitt stoppt die übrigen nicht mehr
   const R = (name, f) => { try { f(); } catch (e) { console.error("Abschnitt " + name + ":", e); state.err["render_" + name] = (e && e.message) || String(e); } };
+  R("range", renderRangeBar);
   R("urgent", renderUrgent);
   R("sales", renderSales); R("home", renderHome); R("bills", () => renderBills(d.bills)); R("products", () => renderProducts(d.prod, d.inv)); R("inventory", () => renderInventory(d.inv, d.prod)); R("oo", () => renderOpenOrders(d.oo)); R("kpi", () => renderKpi(d.kpi)); R("inbox", () => renderInbox(d.inbox));
   R("ship", () => renderShip(d.ship)); R("mp", () => renderMp(d.mp)); R("tasks", () => renderTasks(d.tasks)); R("social", () => renderSocial(d.social)); R("sync", () => renderSync(d.runs, d.conn)); R("fresh", () => renderFresh(d.runs)); R("quellen", () => renderQuellen(d)); R("frei", () => renderFrei(d.frei, d.auftr)); requestAnimationFrame(countUp);
+  R("rangeTags", renderRangeTags);
   R("tilt", bindTilt);
 }
 
@@ -1756,10 +1960,22 @@ const RULE = {
   BESTSELLER_SOLD30: 10,   // ausverkauft UND ≥10 Stück verkauft in 30 T → rot
   COVER_DAYS: 14,          // Reichweite < 14 Tage (Bestand > 0, ≥3 verkauft in 30 T) → gelb
   COVER_MIN_SOLD30: 3,
-  SYNC_FAST: { jtl: 30, shopify: 15, ionos: 30 }, // Takt in Min.; rot wenn letzter Lauf Fehler oder älter als 2 Std.
-  SYNC_FAST_STALE_MIN: 120,
-  SYNC_DAILY: ["gmail", "notion", "social", "quellen"],      // gelb wenn älter als 26 Std.
-  SYNC_DAILY_STALE_MIN: 26 * 60,
+  // Erwartete Quellen mit erlaubtem Alter in Minuten. Steht eine Quelle hier und fehlt sie ganz
+  // (kein Lauf gefunden), gilt sie als gestört – sonst verschwindet ein ausgefallener Abgleich
+  // einfach aus der Liste, statt zu warnen.
+  SYNC_SRC: {
+    shopify:     { max: 120,      lvl: "red" },
+    jtl:         { max: 120,      lvl: "red" },
+    ionos:       { max: 120,      lvl: "red" },
+    shipments:   { max: 120,      lvl: "red" },
+    jtl_versand: { max: 120,      lvl: "red" },
+    jtl_retouren:{ max: 120,      lvl: "red" },
+    dhl_status:  { max: 14 * 60,  lvl: "yellow" }, // läuft nur 6–20 Uhr, über Nacht entsteht eine Lücke
+    gmail:       { max: 26 * 60,  lvl: "yellow" },
+    notion:      { max: 26 * 60,  lvl: "yellow" },
+    social:      { max: 26 * 60,  lvl: "yellow" },
+    quellen:     { max: 26 * 60,  lvl: "yellow" },
+  },
   MAIL_DAYS: 7,
   MAIL_BIZ: /kunde|kontakt|marktplatz|bestellung|retoure|reklamation|shop\/merchant/i, // Rechnung/Zahlung → eigener Bereich
   BILL_NEW_DAYS: 7,        // Rechnung in den letzten 7 Tagen → gelb
@@ -1791,14 +2007,16 @@ const billSrc = (r) => /^ionos:/i.test(r.thread_id || "") ? "IONOS" : /^gmail:/i
 
 function syncHealth(runs, conn) {
   const last = {}, out = [];
-  runs.forEach(r => { const k = String(r.source).toLowerCase(); if (!last[k]) last[k] = r; });
-  Object.entries(last).forEach(([k, r]) => {
+  runs.forEach(r => { const k = String(r.source).toLowerCase(); if (!last[k] || String(r.finished_at || "") > String(last[k].finished_at || "")) last[k] = r; });
+  // 1) jede erwartete Quelle prüfen – auch die, von der überhaupt kein Lauf vorliegt
+  Object.entries(RULE.SYNC_SRC).forEach(([k, cfg]) => {
+    const r = last[k];
+    if (!r) { out.push({ key: k, lvl: cfg.lvl, m: Infinity, miss: true }); return; }
     const m = ago(r.finished_at);
-    let lvl = null;
-    if (k in RULE.SYNC_FAST) lvl = !r.ok || m > RULE.SYNC_FAST_STALE_MIN ? "red" : "green";
-    else if (RULE.SYNC_DAILY.includes(k)) lvl = !r.ok ? "red" : m > RULE.SYNC_DAILY_STALE_MIN ? "yellow" : "green";
-    if (lvl) out.push({ key: k, lvl, r, m });
+    out.push({ key: k, lvl: !r.ok ? "red" : m > cfg.max ? cfg.lvl : "green", r, m });
   });
+  // 2) Quellen, die neu dazukommen und noch in keiner Liste stehen: nur echte Fehler melden
+  Object.entries(last).forEach(([k, r]) => { if (!(k in RULE.SYNC_SRC)) out.push({ key: k, lvl: r.ok ? "green" : "red", r, m: ago(r.finished_at) }); });
   conn.filter(c => c.status === "error").forEach(c => out.push({ key: "conn:" + c.channel, lvl: "red", conn: c }));
   return out;
 }
@@ -2409,6 +2627,21 @@ function trend(cur, prev, ok, lbl, missTxt = "Vorperiode fehlt") {
   const p = (cur - prev) / prev * 100, c = p >= 0.5 ? "up" : p <= -0.5 ? "down" : "flat", a = c === "up" ? "▲" : c === "down" ? "▼" : "▶";
   return `<span class="dl ${c}" title="${esc(eur(cur) + " vs. " + eur(prev))}">${a} ${p > 0 ? "+" : ""}${pct(p, Math.abs(p) < 10 ? 1 : 0)}</span>${k}`;
 }
+// Kennzeichnet Karten, die der Zeitfilter bewusst NICHT verändert – damit keine Zahl so aussieht,
+// als wäre sie gefiltert. "Stand jetzt" = Momentaufnahme, "feste 30 Tage" = vorberechnet in Supabase.
+function tagCard(id, txt, title) {
+  const c = $(id); if (!c) return;
+  const h = c.querySelector("h3") || (c.classList.contains("sec-h") ? c.querySelector("h2") : null); if (!h) return;
+  let s = h.querySelector(".rng-tag");
+  if (!s) { s = document.createElement("span"); s.className = "rng-tag"; h.appendChild(s); }
+  s.textContent = txt; s.title = title || "";
+}
+function renderRangeTags() {
+  const now = T("Stand jetzt"), fix = T("feste 30 Tage");
+  const nowT = T("Momentaufnahme – ändert sich mit dem Zeitfilter nicht."), fixT = T("Kommt als fertiger 30-Tage-Wert aus Supabase.");
+  ["card-kpi", "card-kpiList", "card-ooOld", "sec-oo", "sec-sync", "card-conn", "card-tools", "card-dhl", "card-qogita", "sec-stock"].forEach(id => tagCard(id, now, nowT));
+  ["card-cover", "card-oos", "card-flop", "sec-prod"].forEach(id => tagCard(id, fix, fixT));
+}
 function kpiCard(l, v, d, s, sp, extra = "") {
   return `<div class="card kpi s3 kp ${extra}"><div class="l">${esc(T(l))}</div><div class="v reflect">${v}</div>${d ? `<div class="d">${d}</div>` : ""}${s ? `<div class="s">${esc(s)}</div>` : ""}${sp ? `<div class="sp">${sp}</div>` : ""}</div>`;
 }
@@ -2437,41 +2670,56 @@ function renderHome() {
 // ---------- Umsatz ----------
 function renderSales() {
   const t = state.today, y = addDays(t, -1), rows = state.sales;
-  const fetchStart = addDays(t, -60), d30 = addDays(t, -29), d7 = addDays(t, -6);
+  const fetchStart = addDays(t, -WIN_DAYS);
   const inR = (a, b) => (r) => r.day >= a && r.day <= b;
   const sum = (f, list = rows) => list.filter(f).reduce((a, r) => ({ n: a.n + Number(r.net_sales || 0), o: a.o + Number(r.orders || 0) }), { n: 0, o: 0 });
-  const days30 = []; for (let i = 29; i >= 0; i--) days30.push(addDays(t, -i));
+
+  // Gewählter Zeitraum und die gleich lange Vorperiode davor
+  const [rf, rt] = rangeDays(), P = prevDays(rf, rt), rDays = daysList(rf, rt);
+  const hasToday = rt >= t;
   // Datenbeginn je Kanal (wenn erster Tag = Abfragebeginn, liegt der Beginn vermutlich früher → gilt als vorhanden)
   const chStart = {}; rows.forEach(r => { if (!chStart[r.channel] || r.day < chStart[r.channel]) chStart[r.channel] = r.day; });
-  const covered = (chs, from) => chs.every(c => !chStart[c] || chStart[c] <= from || chStart[c] <= fetchStart);
-  // Vergleichsfenster: nur volle Tage (bis gestern)
-  const W7 = [addDays(t, -7), y], P7 = [addDays(t, -14), addDays(t, -8)];
-  const W30 = [addDays(t, -30), y], P30 = [addDays(t, -60), addDays(t, -31)];
+  const covered = (chs, from) => !!from && chs.every(c => !chStart[c] || chStart[c] <= from || chStart[c] <= fetchStart);
   const chIn = (a, b) => [...new Set(rows.filter(inR(a, b)).filter(r => Number(r.net_sales) > 0).map(r => r.channel))];
 
-  const s0 = sum(r => r.day === t), s7 = sum(inR(d7, t)), s30 = sum(inR(d30, t)), sy = sum(r => r.day === y);
-  const c7 = sum(inR(...W7)), p7 = sum(inR(...P7)), c30 = sum(inR(...W30)), p30 = sum(inR(...P30));
-  const ok7 = covered(chIn(...W7), P7[0]), ok30 = covered(chIn(...W30), P30[0]);
+  const cur = sum(inR(rf, rt)), prv = P ? sum(inR(P[0], P[1])) : { n: 0, o: 0 };
+  const okP = P ? covered(chIn(rf, rt), P[0]) : false;
+  const sy = sum(r => r.day === y);
   const firstAll = Object.values(chStart).filter(d => d > fetchStart).sort()[0]; // frühester Importbeginn
+  const missTxt = state.range === "all" ? T("Kein Vergleich bei „Alles“") : firstAll ? TT("Vorperiode fehlt · Import seit {d}", { d: fmtD(firstAll) }) : T("Vorperiode fehlt");
+
+  // Diagramm: bei kurzen Zeiträumen das Umfeld mitzeichnen, sonst wäre nur ein Punkt zu sehen.
+  const days30 = rDays.length >= 7 ? rDays : daysList(addDays(rt, -13), rt);
   const daily = days30.map(d => sum(r => r.day === d).n);
   const dailyO = days30.map(d => sum(r => r.day === d).o);
-  const aov7 = days30.map((_, i) => { const a = Math.max(0, i - 6); const n = daily.slice(a, i + 1).reduce((x, v) => x + v, 0), o = dailyO.slice(a, i + 1).reduce((x, v) => x + v, 0); return o ? n / o : 0; });
-  const aovC = c7.o ? c7.n / c7.o : 0, aovP = p7.o ? p7.n / p7.o : 0;
+  const rSer = rDays.map(d => sum(r => r.day === d).n);
+  const aovSer = days30.map((_, i) => { const a = Math.max(0, i - 6); const n = daily.slice(a, i + 1).reduce((x, v) => x + v, 0), o = dailyO.slice(a, i + 1).reduce((x, v) => x + v, 0); return o ? n / o : 0; });
+  const aovC = cur.o ? cur.n / cur.o : 0, aovP = prv.o ? prv.n / prv.o : 0;
+  const bestI = rSer.reduce((b, v, i) => v > rSer[b] ? i : b, 0);
+  const ordTxt = hasToday && rDays.length === 1 ? TT("{n} Bestellungen · laufender Tag", { n: num(cur.o) }) : TT("{n} Bestellungen", { n: num(cur.o) });
+  // Bei „Heute“ ist der Vergleich mit gestern aussagekräftiger als ein Trendpfeil auf einen halben Tag.
+  const headDelta = state.range === "today"
+    ? `<span class="k muted">${T("gestern")}</span> <b class="num">${eur(sy.n)}</b>`
+    : trend(cur.n, prv.n, okP, T("vs. Vorperiode"), missTxt);
   $("kpis").innerHTML = [
-    kpiCard("Heute", eur(s0.n), `<span class="k muted">${T("gestern")}</span> <b class="num">${eur(sy.n)}</b>`, TT("{n} Bestellungen · laufender Tag", { n: num(s0.o) }), spark(daily.slice(-14), "var(--txt)", { partialLast: true })),
-    kpiCard("7 Tage", eur(s7.n), trend(c7.n, p7.n, ok7, T("vs. Vorwoche"), T("Vorperiode fehlt")), TT("{n} Bestellungen", { n: num(s7.o) }), spark(daily, "var(--txt)", { partialLast: true })),
-    kpiCard("30 Tage", eur(s30.n), trend(c30.n, p30.n, ok30, T("vs. Vorperiode"), firstAll ? TT("Vorperiode fehlt · Import seit {d}", { d: fmtD(firstAll) }) : T("Vorperiode fehlt")), TT("{n} Bestellungen", { n: num(s30.o) }), spark(daily, "var(--gold)", { partialLast: true }), "only-verkauf"),
-    kpiCard("Ø Bestellwert 30 T", eur(s30.o ? s30.n / s30.o : 0), trend(aovC, aovP, ok7 && p7.o > 0, T("7 T vs. Vorwoche"), T("Vorperiode fehlt")), T("netto je Bestellung · Linie = gleitend 7 T"), spark(aov7, "var(--txt)"), "only-verkauf"),
+    kpiCard(rangeLbl(), eur(cur.n), headDelta, ordTxt, spark(daily, "var(--txt)", { partialLast: hasToday })),
+    kpiCard("Bestellungen", num(cur.o), trend(cur.o, prv.o, okP, T("vs. Vorperiode"), missTxt), TT("Ø {x} je Tag", { x: num(Math.round(cur.o / Math.max(1, rDays.length))) }), spark(dailyO, "var(--txt)", { partialLast: hasToday })),
+    kpiCard("Ø Bestellwert", eur(aovC), trend(aovC, aovP, okP && prv.o > 0, T("vs. Vorperiode"), missTxt), T("netto je Bestellung · Linie = gleitend 7 T"), spark(aovSer, "var(--txt)"), "only-verkauf"),
+    kpiCard("Bester Tag", eur(rSer[bestI] || 0), "", rSer.length ? fmtD(rDays[bestI]) : "–", spark(rSer, "var(--gold)", { partialLast: hasToday }), "only-verkauf"),
   ].join("");
+
+  { const a = $("platSub"), b = $("chartSub"), span = `<bdi dir="ltr">${esc(fmtD(rf) + " – " + fmtD(rt))}</bdi>`;
+    if (a) a.innerHTML = `${esc(rangeLbl())} · ${span}`;
+    if (b) b.innerHTML = `${esc(rangeLbl())} · ${span} · ${esc(T("zeigen oder antippen für die Aufteilung je Plattform"))}`; }
 
   // --- Plattform-Gruppen (feste Farbe je Plattform) ---
   const G = {}; rows.forEach(r => { const p = platOf(r.channel); (G[p.k] ||= { k: p.k, name: p.name, chs: new Set() }).chs.add(r.channel); });
   const groups = Object.values(G).map(g => {
     const chs = [...g.chs], mine = rows.filter(r => g.chs.has(r.channel));
-    const v30 = sum(inR(d30, t), mine), a7 = sum(inR(...W7), mine), b7 = sum(inR(...P7), mine), a30 = sum(inR(...W30), mine), b30 = sum(inR(...P30), mine);
+    const v30 = sum(inR(rf, rt), mine), a7 = v30, b7 = P ? sum(inR(P[0], P[1]), mine) : { n: 0, o: 0 };
     const ser = days30.map(d => sum(r => r.day === d, mine).n);
-    return { ...g, chs, v30, a7, b7, a30, b30, ser, ok7: covered(chs, P7[0]), ok30: covered(chs.filter(c => a30.n > 0), P30[0]) && b30.n > 0 };
-  }).filter(g => g.v30.n > 0 || g.a7.n > 0)
+    return { ...g, chs, v30, a7, b7, ser, ok7: P ? covered(chs, P[0]) : false };
+  }).filter(g => g.v30.n > 0 || g.v30.o > 0)
     .sort((a, b) => b.v30.n - a.v30.n);
   const tot = groups.reduce((a, g) => a + Math.max(0, g.v30.n), 0) || 1;
   $("shareBar").innerHTML = groups.filter(g => g.v30.n > 0).map(g => `<span style="--pc:var(--p-${g.k});width:${(g.v30.n / tot * 100).toFixed(2)}%" title="${esc(g.name + ": " + pct(g.v30.n / tot * 100) + " · " + eur(g.v30.n))}"></span>`).join("");
@@ -2480,13 +2728,12 @@ function renderSales() {
       <div class="pt-v">${eur(g.v30.n)}</div>
       <div class="pt-s">${num(g.v30.o)} Best. · Ø ${eur(g.v30.o ? g.v30.n / g.v30.o : 0)}</div>
       ${spark(g.ser, `var(--p-${g.k})`, { partialLast: true })}
-      <div class="pt-d">${trend(g.a7.n, g.b7.n, g.ok7, "7 T")}${g.ok30 ? " " + trend(g.a30.n, g.b30.n, true, "30 T") : ""}</div>
-    </div>`).join("") : `<div class="${state.err.sales ? "err" : "empty"}">${esc(errTxt("sales", "Noch keine Umsätze in den letzten 30 Tagen."))}</div>`;
+      <div class="pt-d">${trend(g.a7.n, g.b7.n, g.ok7, rangeLbl())}</div>
+    </div>`).join("") : `<div class="${state.err.sales ? "err" : "empty"}">${esc(errTxt("sales", T("Keine Umsätze im Zeitraum.")))}</div>`;
   const others = groups.find(g => g.k === "other");
-  const with30 = groups.filter(g => g.ok30).map(g => g.name);
-  $("platNote").textContent = "Trend = letzte 7 volle Tage (bis gestern) vs. die 7 Tage davor. " +
-    (with30.length ? `30-Tage-Vergleich nur, wo die Vorperiode vollständig vorliegt (derzeit: ${with30.join(", ")}). ` : "30-Tage-Vergleich erscheint, sobald 60 Tage Daten vorliegen. ") +
-    (others ? `Sonstige = ${others.chs.join(", ")}. ` : "") + "Gestrichelt = laufender Tag.";
+  $("platNote").textContent = (P ? TT("Trend = {x} gegen den gleich langen Zeitraum davor. ", { x: rangeLbl() })
+      : T("Bei „Alles“ gibt es keinen Vergleichszeitraum. ")) +
+    (others ? `Sonstige = ${others.chs.join(", ")}. ` : "") + T("Gestrichelt = laufender Tag.");
 
   // --- Tagesumsatz als ruhige Linie (Stil Aktien/Health), Aufteilung je Plattform beim Zeigen ---
   const order = [...PLAT.map(p => p.k), "other"];
@@ -2496,8 +2743,10 @@ function renderSales() {
   const nice = (v) => { const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return ([1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(x => m <= x)) * p; };
   const top = nice(Math.max(1, ...dayTot) / 3) * 3, Wd = 900, Hd = 280, pl = 8, pr = 8, pb = 26, pt = 34;
   const X = (i) => pl + (Wd - pl - pr) * i / (nD - 1), Y = (v) => Hd - pb - (Hd - pb - pt) * v / top;
-  const full = dayTot.slice(0, -1).map((v, i) => [X(i), Y(v)]), curve = smoothPath(full), last = [X(nD - 1), Y(dayTot[nD - 1])];
-  const best = dayTot.slice(0, -1).reduce((b, v, i) => v > dayTot[b] ? i : b, 0);
+  // Der laufende Tag wird gestrichelt angehängt – aber nur, wenn der Zeitraum heute überhaupt enthält.
+  const partial = hasToday;
+  const full = (partial ? dayTot.slice(0, -1) : dayTot).map((v, i) => [X(i), Y(v)]), curve = smoothPath(full), last = [X(nD - 1), Y(dayTot[nD - 1])];
+  const best = (partial ? dayTot.slice(0, -1) : dayTot).reduce((b, v, i) => v > dayTot[b] ? i : b, 0);
   let svg = `<svg viewBox="0 0 ${Wd} ${Hd}" width="100%" role="img" aria-label="Tagesumsatz netto, 30 Tage"><defs>
     <linearGradient id="cArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--line-c)" stop-opacity=".34"/><stop offset=".7" stop-color="var(--line-c)" stop-opacity=".06"/><stop offset="1" stop-color="var(--line-c)" stop-opacity="0"/></linearGradient>
     <linearGradient id="cLine" x1="0" x2="1"><stop offset="0" stop-color="var(--line-c)" stop-opacity=".55"/><stop offset="1" stop-color="var(--line-c)"/></linearGradient></defs>`;
@@ -2508,13 +2757,17 @@ function renderSales() {
     const avgPts = []; for (let i = 6; i < nD - 1; i++) avgPts.push([X(i), Y(dayTot.slice(i - 6, i + 1).reduce((x, y) => x + y, 0) / 7)]);
     if (avgPts.length > 1) svg += `<path class="avg" d="${smoothPath(avgPts)}"/>`;
     svg += `<path class="c-line" pathLength="1" d="${curve}" stroke="url(#cLine)"/>`;
-    svg += `<path class="c-today" d="M${full[full.length - 1][0].toFixed(1)} ${full[full.length - 1][1].toFixed(1)} L${last[0].toFixed(1)} ${last[1].toFixed(1)}"/>`;
-    svg += `<g class="c-best"><circle cx="${X(best).toFixed(1)}" cy="${Y(dayTot[best]).toFixed(1)}" r="3.5"/><text x="${X(best).toFixed(1)}" y="${(Y(dayTot[best]) - 12).toFixed(1)}" text-anchor="middle">Bester Tag · ${tsd(dayTot[best])} €</text></g>`;
+    if (partial) svg += `<path class="c-today" d="M${full[full.length - 1][0].toFixed(1)} ${full[full.length - 1][1].toFixed(1)} L${last[0].toFixed(1)} ${last[1].toFixed(1)}"/>`;
+    svg += `<g class="c-best"><circle cx="${X(best).toFixed(1)}" cy="${Y(dayTot[best]).toFixed(1)}" r="3.5"/><text x="${X(best).toFixed(1)}" y="${(Y(dayTot[best]) - 12).toFixed(1)}" text-anchor="middle">${esc(T("Bester Tag"))} · ${tsd(dayTot[best])} €</text></g>`;
     svg += `<circle class="c-now-halo" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="9"/><circle class="c-now" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.5"/>`;
     svg += `<line class="c-guide" id="cGuide" x1="0" x2="0" y1="${pt - 10}" y2="${Hd - pb}" visibility="hidden"/><circle class="c-dot" id="cDot" r="5.5" visibility="hidden"/>`;
     for (let i = 0; i < nD; i++) svg += `<rect class="hit" data-i="${i}" x="${(X(i) - (Wd - pl - pr) / (nD - 1) / 2).toFixed(1)}" y="0" width="${((Wd - pl - pr) / (nD - 1)).toFixed(1)}" height="${Hd}" fill="transparent"/>`;
   }
-  [0, 7, 14, 21, 29].forEach(i => svg += `<text class="xl" x="${X(i)}" y="${Hd - 6}" text-anchor="${i === 0 ? "start" : i === 29 ? "end" : "middle"}">${i === 29 ? "heute" : fmtD(days30[i])}</text>`);
+  // Ist das Diagramm breiter als der gewählte Zeitraum (kurze Zeiträume), wird dieser hinterlegt.
+  const bandI = days30.indexOf(rf);
+  if (bandI > 0) svg = svg.replace("</defs>", `</defs><rect class="c-band" x="${X(bandI).toFixed(1)}" y="${(pt - 12).toFixed(1)}" width="${(Wd - pr - X(bandI)).toFixed(1)}" height="${(Hd - pb - pt + 12).toFixed(1)}"/>`);
+  const ticks = [...new Set([0, Math.round((nD - 1) * .25), Math.round((nD - 1) * .5), Math.round((nD - 1) * .75), nD - 1])];
+  ticks.forEach(i => svg += `<text class="xl" x="${X(i)}" y="${Hd - 6}" text-anchor="${i === 0 ? "start" : i === nD - 1 ? "end" : "middle"}">${i === nD - 1 && partial ? esc(T("heute")) : fmtD(days30[i])}</text>`);
   $("chart").innerHTML = rows.length ? svg + '</svg><div class="ctip" id="ctip" hidden></div>' : `<div class="${state.err.sales ? "err" : "empty"}">${esc(errTxt("sales", "Noch keine Umsätze."))}</div>`;
   const tip = $("ctip"), ch = $("chart"); ch.classList.toggle("anim", !state.counted);
   if (tip) { const gd = $("cGuide"), dt = $("cDot");
@@ -2532,34 +2785,42 @@ function renderSales() {
   $("chartLegend").innerHTML = keys.map(k => `<span style="--pc:var(--p-${k})"><i></i>${esc(G[k].name)} <b>${tsd((groups.find(g => g.k === k) || { v30: { n: 0 } }).v30.n)} €</b></span>`).join("") + (rows.length ? `<span class="lg-avg"><i></i>7-Tage-Schnitt</span>` : "");
 
   // --- Tabelle je Kanal ---
-  const periods = [["0", "Heute"], ["7", "7 Tage"], ["30", "30 Tage"]];
-  $("segPeriod").innerHTML = periods.map(([k, l]) => `<button type="button" data-p="${k}" class="${state.period === k ? "on" : ""}">${l}</button>`).join("");
-  $("segPeriod").querySelectorAll("button").forEach(b => b.onclick = () => { state.period = b.dataset.p; renderSales(); });
-  const f = state.period === "0" ? (r => r.day === t) : state.period === "7" ? inR(d7, t) : inR(d30, t);
+  // Diese Karte hatte einen eigenen Zeitschalter (Heute/7/30). Der ist jetzt überflüssig:
+  // sie folgt dem Zeitfilter der Seite, damit nicht zwei Zeiträume nebeneinander gelten.
+  $("segPeriod").innerHTML = "";
+  const f = inR(rf, rt);
   const by = {}; rows.filter(f).forEach(r => { const c = by[r.channel] ||= { n: 0, o: 0 }; c.n += Number(r.net_sales || 0); c.o += Number(r.orders || 0); });
   const list = Object.entries(by).filter(([, v]) => v.n || v.o).sort((a, b) => b[1].n - a[1].n); const totP = list.reduce((a, [, v]) => a + v.n, 0) || 1;
-  table("tblChannels", [{ t: "Kanal" }, { t: "Netto", r: 1 }, { t: "Best.", r: 1 }, { t: "Anteil", r: 1 }, { t: "Trend 7 T", r: 1 }],
-    list.map(([c, v]) => { const mine = rows.filter(r => r.channel === c); const a = sum(inR(...W7), mine).n, b = sum(inR(...P7), mine).n;
-      return [`<span style="--pc:${pc(c)};display:inline-flex;align-items:center;gap:7px"><i class="sw"></i>${esc(c)}</span>`, eur(v.n), num(v.o), pct(v.n / totP * 100), trend(a, b, covered([c], P7[0]), "")]; }),
-    errTxt("sales", "Keine Umsätze im Zeitraum."));
-  $("chNote").textContent = state.period === "0" ? "Heute = laufender Tag (noch nicht abgeschlossen)." : "";
+  table("tblChannels", [{ t: T("Kanal") }, { t: T("Netto"), r: 1 }, { t: T("Best."), r: 1 }, { t: T("Anteil"), r: 1 }, { t: T("Trend"), r: 1 }],
+    list.map(([c, v]) => { const mine = rows.filter(r => r.channel === c); const a = v.n, b = P ? sum(inR(P[0], P[1]), mine).n : 0;
+      return [`<span style="--pc:${pc(c)};display:inline-flex;align-items:center;gap:7px"><i class="sw"></i>${esc(c)}</span>`, eur(v.n), num(v.o), pct(v.n / totP * 100), trend(a, b, P ? covered([c], P[0]) : false, "")]; }),
+    errTxt("sales", T("Keine Umsätze im Zeitraum.")));
+  $("chNote").textContent = rangeLbl() + (hasToday ? " · " + T("heute ist ein laufender Tag") : "");
 }
 
 // ---------- Rechnungen & Mahnungen ----------
-function renderBills(bills) {
-  const mahn = bills.filter(r => isMahn(r) && ago(r.received_at) < RULE.BILL_MAHN_DAYS * 1440);
-  const b7 = bills.filter(r => isBill(r) && ago(r.received_at) < RULE.BILL_NEW_DAYS * 1440), b30 = bills.filter(isBill);
+function renderBills(billsAll) {
+  const [rf, rt] = rangeDays();
+  const bills = (billsAll || []).filter(r => inDay(r._day, rf, rt));
+  const mahn = bills.filter(isMahn);
+  // Gleiche Zählweise wie in der Dringend-Leiste (ohne Duplikate, ohne DATEV-Bestätigungen,
+  // eigene Rechnungen und Newsletter) – vorher zählte die Karte roh und zeigte eine andere Zahl.
+  const b7 = dedupBills(bills.filter(isRealBill));
+  const b30 = bills.filter(isBill);
   const srcs = {}; bills.forEach(r => { const s = billSrc(r); srcs[s] = (srcs[s] || 0) + 1; });
   const err = !!state.err.bills;
   $("billKpis").innerHTML = [
-    ["Mahnungen · 30 T", err ? "–" : num(mahn.length), mahn.length ? "red" : ""],
-    ["Neue Rechnungen · 7 T", err ? "–" : num(b7.length), b7.length ? "yellow" : ""],
-    ["Rechnungen · 30 T", err ? "–" : num(b30.length), ""],
-    ["Quellen", Object.entries(srcs).map(([s, n]) => `${esc(s)} <span class="muted">${n}</span>`).join(" · ") || "–", "src"],
-  ].map(([l, v, c]) => `<div class="kpi mini ${c}"><div class="l">${l}</div><div class="v"${c === "src" ? ' style="font-size:14px;font-weight:500"' : ""}>${v}</div></div>`).join("");
+    [T("Mahnungen"), err ? "–" : num(mahn.length), mahn.length ? "red" : ""],
+    [T("Neue Rechnungen"), err ? "–" : num(b7.length), b7.length ? "yellow" : ""],
+    [T("Rechnungen (alle)"), err ? "–" : num(b30.length), ""],
+    [T("Quellen"), Object.entries(srcs).map(([s, n]) => `${esc(s)} <span class="muted">${n}</span>`).join(" · ") || "–", "src"],
+  ].map(([l, v, c]) => `<div class="kpi mini ${c}"><div class="l">${esc(l)}</div><div class="v"${c === "src" ? ' style="font-size:14px;font-weight:500"' : ""}>${v}</div></div>`).join("");
   const f = F(["bill_mahn", "bill_new"]);
   const sorted = [...bills].sort((a, b) => (isMahn(b) - isMahn(a)) || (new Date(b.received_at) - new Date(a.received_at)));
-  const list = f ? (f.id === "bill_mahn" ? mahn : b7) : sorted.slice(0, 40);
+  // Klick aus der Dringend-Leiste: deren eigene Fenster (30 bzw. 7 Tage), unabhängig vom Zeitfilter.
+  const fMahn = (billsAll || []).filter(r => isMahn(r) && ago(r.received_at) < RULE.BILL_MAHN_DAYS * 1440);
+  const fNew = dedupBills((billsAll || []).filter(r => isRealBill(r) && ago(r.received_at) < RULE.BILL_NEW_DAYS * 1440));
+  const list = f ? (f.id === "bill_mahn" ? fMahn : fNew) : sorted.slice(0, 40);
   const kind = (r) => isMahn(r) ? pill("Mahnung", "p-bad") : isBill(r) ? pill("Rechnung", ago(r.received_at) < RULE.BILL_NEW_DAYS * 1440 ? "p-warn" : "p-off") : pill(r.category || "Zahlung", "p-off");
   // PDF-Anhänge: liegen im privaten Bucket freigabe-anhaenge (Pfad in inbox.anhaenge), Gmail-Mails zusätzlich als Direktlink ins Postfach
   const billAct = (r) => {
@@ -2586,10 +2847,14 @@ function renderFresh(runs) {
   const hl = {}; syncHealth(runs, []).forEach(h => hl[h.key] = h.lvl);
   Object.entries(FRESH).forEach(([id, srcs]) => {
     const el = $(id); if (!el) return;
+    // Eine erwartete Quelle, von der kein Lauf vorliegt, ist ein Problem – nicht einfach "kein Sync".
+    const miss = srcs.filter(s => !last[s] && (s in RULE.SYNC_SRC));
     const have = srcs.filter(s => last[s]);
-    if (!have.length) { el.innerHTML = `<i style="--fc:var(--mut)"></i>noch kein Sync`; return; }
-    const worst = have.map(s => hl[s] || (last[s].ok ? "green" : "red")).sort((a, b) => ({ red: 0, yellow: 1, green: 2 })[a] - ({ red: 0, yellow: 1, green: 2 })[b])[0];
-    el.innerHTML = `<i style="--fc:${LVLC[worst][0]}"></i>` + have.map(s => `${esc(s)} vor ${agoTxt(ago(last[s].finished_at))}`).join(" · ");
+    if (!have.length && !miss.length) { el.innerHTML = `<i style="--fc:var(--mut)"></i>noch kein Sync`; return; }
+    const lvls = have.map(s => hl[s] || (last[s].ok ? "green" : "red")).concat(miss.map(s => RULE.SYNC_SRC[s].lvl));
+    const worst = lvls.sort((a, b) => ({ red: 0, yellow: 1, green: 2 })[a] - ({ red: 0, yellow: 1, green: 2 })[b])[0];
+    el.innerHTML = `<i style="--fc:${LVLC[worst][0]}"></i>` +
+      have.map(s => `${esc(s)} vor ${agoTxt(ago(last[s].finished_at))}`).concat(miss.map(s => `${esc(s)} ${T("nie gelaufen")}`)).join(" · ");
     el.title = "Letzter Abgleich je Quelle";
   });
 }
@@ -2729,7 +2994,11 @@ function shipStats(sh) {
   const jtl7 = jtl.filter(r => ago(r.shipped_at) < 7 * 1440);
   return { bad, noScan, moving, del7, jtl, jtl7, avg: dur.length ? dur.reduce((a, b) => a + b, 0) / dur.length : null };
 }
-function renderShip(sh) {
+function renderShip(shAll) {
+  // Sendungen folgen dem Zeitfilter (nach Versanddatum). Die Dringend-Leiste rechnet weiter
+  // mit allen Sendungen, damit ein Problempaket nicht durch einen engen Zeitraum verschwindet.
+  const [rf, rt] = rangeDays();
+  const sh = (shAll || []).filter(r => inDay(r._day, rf, rt));
   const S = shipStats(sh), f = F(["ship_bad", "ship_noscan"]);
   $("shipKpis").innerHTML = [["Unterwegs", num(S.moving.length), ""], ["Zugestellt · 7 T", num(S.del7.length), ""], ["Ø Laufzeit", S.avg == null ? "–" : S.avg.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Tage", ""],
     ["Problem", num(S.bad.length), S.bad.length ? "red" : ""], ["Ohne Scan > 3 T", num(S.noScan.length), S.noScan.length ? "yellow" : ""], ["Marktplätze · 7 T versendet", num(S.jtl7.length), ""]]
@@ -2739,7 +3008,10 @@ function renderShip(sh) {
   $("shipSeg").innerHTML = chs.map(c => `<button type="button" class="${state.shipCh === c ? "on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
   $("shipSeg").querySelectorAll("button").forEach(b => b.onclick = () => { state.shipCh = b.dataset.c; renderShip(sh); });
   const pr = (r) => S.bad.includes(r) ? 0 : S.noScan.includes(r) ? 1 : S.moving.includes(r) ? 2 : 3;
-  const list = f ? (f.id === "ship_bad" ? S.bad : S.noScan) : [...(sh || [])].filter(r => state.shipCh === "Alle" || r.channel === state.shipCh).sort((a, b) => pr(a) - pr(b) || (b.shipped_at || "").localeCompare(a.shipped_at || "")).slice(0, 60);
+  // Beim Klick aus der Dringend-Leiste wird der Zeitfilter bewusst übergangen – sonst zeigt
+  // die Tabelle weniger Pakete, als die Kachel meldet.
+  const Sall = f ? shipStats(shAll || []) : S;
+  const list = f ? (f.id === "ship_bad" ? Sall.bad : Sall.noScan) : [...(sh || [])].filter(r => state.shipCh === "Alle" || r.channel === state.shipCh).sort((a, b) => pr(a) - pr(b) || (b.shipped_at || "").localeCompare(a.shipped_at || "")).slice(0, 60);
   const cls = (r) => S.bad.includes(r) ? "p-bad" : S.noScan.includes(r) ? "p-warn" : r.delivered_at ? "p-ok" : "p-off";
   const stTxt = (r) => noLive(r) ? "Versendet (JTL)" : SHIP_TXT[r.status] || r.status || "–";
   table("tblShip", [{ t: "Bestellung" }, { t: "Versand" }, { t: "Status" }, { t: "Versendet" }, { t: "Zugestellt / erwartet" }, { t: "" }],
@@ -2766,30 +3038,39 @@ function mpStats(mp) {
 }
 // Direkt in die Händlerportale (öffnet in neuem Tab; Anmeldung dort wie gewohnt)
 const MP_LINKS = [["Amazon", "https://sellercentral.amazon.de"], ["eBay", "https://www.ebay.de/sh/ovw"], ["OTTO", "https://partner.otto.market"], ["Kaufland", "https://sellerportal.kaufland.de"], ["TikTok Shop", "https://seller-de.tiktok.com"], ["idealo", "https://business.idealo.com"], ["Qogita", "https://sellers.qogita.com"], ["Shopify", "https://admin.shopify.com"]];
-function renderMp(mp) {
+function renderMp(mpAll) {
   $("mpLinks").innerHTML = MP_LINKS.map(([n, u]) => `<a class="exp-btn" href="${u}" target="_blank" rel="noopener noreferrer"><i class="sw" style="--pc:${pc(n)};width:8px;height:8px;box-shadow:none"></i>${esc(n)} ↗</a>`).join("");
+  const [rf, rt] = rangeDays();
+  const mp = (mpAll || []).filter(r => inDay(r._day, rf, rt));
+  { const s = $("mpSub"); if (s) s.textContent = rangeLbl() + " · " + T("Sperrungen, Verstöße, deaktivierte Angebote, Kundennachrichten"); }
   const S = mpStats(mp), f = F(["mp_health"]);
-  const word = { red: "Handeln", yellow: "Beobachten", green: "In Ordnung" };
-  $("mpTiles").innerHTML = S.map(x => `<div class="mpt ${x.lvl}"><div class="mpt-h"><span class="nm">${esc(x.name)}</span><span class="st">${word[x.lvl]}</span></div>
-    <div class="mpt-v">${num(x.h7.length)}<small> Meldungen · 7 T</small></div>
-    <div class="mpt-s">${num(x.h.length)} in 30 T · ${num(x.c7.length)} Kundennachr. 7 T</div>
-    <div class="mpt-l">${x.last ? esc(x.last.subject) : "Keine Konto-Hinweise"}</div></div>`).join("");
-  const rows = S.flatMap(x => (f ? x.h7 : x.h).map(r => ({ ...r, pf: x.name }))).sort((a, b) => String(b.received_at || "").localeCompare(String(a.received_at || ""))).slice(0, 60);
+  const word = { red: T("Handeln"), yellow: T("Beobachten"), green: T("In Ordnung") };
+  $("mpTiles").innerHTML = S.map(x => `<div class="mpt ${x.lvl}"><div class="mpt-h"><span class="nm">${esc(x.name)}</span><span class="st">${esc(word[x.lvl])}</span></div>
+    <div class="mpt-v">${num(x.h.length)}<small> ${esc(T("Meldungen"))} · ${esc(rangeLbl())}</small></div>
+    <div class="mpt-s">${num(x.h7.length)} ${esc(T("in 7 T"))} · ${num(x.c7.length)} ${esc(T("Kundennachr. 7 T"))}</div>
+    <div class="mpt-l">${x.last ? esc(x.last.subject) : esc(T("Keine Konto-Hinweise"))}</div></div>`).join("");
+  // Klick aus der Dringend-Leiste zeigt deren 7-Tage-Fenster über alle Mails, nicht nur den Zeitraum.
+  const Sf = f ? mpStats(mpAll || []) : S;
+  const rows = (f ? Sf.flatMap(x => x.h7.map(r => ({ ...r, pf: x.name }))) : S.flatMap(x => x.h.map(r => ({ ...r, pf: x.name }))))
+    .sort((a, b) => String(b.received_at || "").localeCompare(String(a.received_at || ""))).slice(0, 60);
   table("tblMp", [{ t: "Eingang" }, { t: "Plattform" }, { t: "Hinweis" }, { t: "Postfach" }],
     rows.map(r => ({ hl: !!f, c: [esc(fmtDT(r.received_at)), esc(r.pf), `<div class="name">${esc(r.subject)}</div><div class="small muted">${esc(r.sender)}</div>`, `<span class="small muted">${esc(r.mailbox || "–")}</span>`] })),
-    errTxt("mp", "Keine Konto-Hinweise in den letzten 30 Tagen."));
+    errTxt("mp", T("Keine Konto-Hinweise im Zeitraum.")));
   filterChip("f-mp", f);
 }
 
-function renderInbox(inbox) {
-  const wk = inbox.filter(r => ago(r.received_at) < 7 * 1440);
+function renderInbox(inboxAll) {
+  const [rf, rt] = rangeDays();
+  const inbox = (inboxAll || []).filter(r => inDay(r._day, rf, rt));
+  const wk = inbox;
   const cats = {}; wk.forEach(r => cats[r.category || "Ohne Kategorie"] = (cats[r.category || "Ohne Kategorie"] || 0) + 1);
   const list = Object.entries(cats).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...list.map(x => x[1]));
   const mb = {}; wk.forEach(r => mb[r.mailbox || "?"] = (mb[r.mailbox || "?"] || 0) + 1);
   $("inboxCats").innerHTML = (list.length ? list.map(([c, n]) => `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(c)}</span><span class="muted num">${n}</span></div><div class="barbg"><div class="bar" style="width:${Math.round(n / mx * 100)}%;${RULE.MAHN_CAT.test(c) ? "background:var(--bad);opacity:1" : RULE.BILL_CAT.test(c) ? "background:var(--warn);opacity:1" : ""}"></div></div></div>`).join("") : `<div class="${state.err.inbox ? "err" : "empty"}">${esc(errTxt("inbox", "Noch keine E-Mails im Cockpit."))}</div>`)
     + (Object.keys(mb).length ? `<div class="small muted" style="margin-top:10px">Postfächer: ${Object.entries(mb).map(([m, n]) => esc(m) + " (" + n + ")").join(" · ")}</div>` : "");
+  { const s = $("inboxSub"); if (s) s.textContent = rangeLbl(); }
   const f = F(["mail_biz"]);
-  const rows = f ? inbox.filter(r => ago(r.received_at) < RULE.MAIL_DAYS * 1440 && RULE.MAIL_BIZ.test(r.category || "")) : inbox.slice(0, 15);
+  const rows = f ? (inboxAll || []).filter(r => ago(r.received_at) < RULE.MAIL_DAYS * 1440 && RULE.MAIL_BIZ.test(r.category || "")) : inbox.slice(0, 15);
   table("tblInbox", [{ t: "Eingang" }, { t: "Betreff" }, { t: "Kategorie" }, { t: "Postfach" }],
     rows.map(r => ({ hl: !!f, c: [esc(fmtDT(r.received_at)), `<div class="name">${esc(r.subject)}</div><div class="small muted">${esc(r.sender)}</div>`, esc(r.category || "–"), `<span class="small muted">${esc(r.mailbox || "–")}</span>`] })), errTxt("inbox", "Noch keine E-Mails im Cockpit."));
   filterChip("f-inbox", f);
@@ -2810,26 +3091,34 @@ function renderTasks(tasks) {
 
 function renderSocial(social) {
   const nets = {}; social.forEach(r => (nets[r.network] ||= []).push(r));
-  const t = state.today, d7 = addDays(t, -6), p7 = addDays(t, -13);
+  const [rf, rt] = rangeDays(), P = prevDays(rf, rt), lbl = rangeLbl();
   const rows = Object.entries(nets).map(([n, arr]) => {
-    const last = arr[arr.length - 1], w = arr.filter(r => r.day >= d7), pw = arr.filter(r => r.day >= p7 && r.day < d7);
+    const last = arr[arr.length - 1], w = arr.filter(r => r.day >= rf && r.day <= rt);
+    const pw = P ? arr.filter(r => r.day >= P[0] && r.day <= P[1]) : [];
     const fol = [...arr].reverse().find(r => r.followers != null);
     const reach = w.reduce((a, r) => a + Number(r.reach || 0), 0), reachP = pw.reduce((a, r) => a + Number(r.reach || 0), 0);
-    return [esc(n), num(fol ? fol.followers : 0), num(w.reduce((a, r) => a + Number(r.followers_gained || 0), 0)), num(reach) + `<div class="small">${trend(reach, reachP, pw.length >= 5, "")}</div>`, num(w.reduce((a, r) => a + Number(r.interactions || 0), 0)), esc(fmtD(last.day))];
+    return [esc(n), num(fol ? fol.followers : 0), num(w.reduce((a, r) => a + Number(r.followers_gained || 0), 0)), num(reach) + `<div class="small">${trend(reach, reachP, pw.length >= Math.min(5, Math.max(1, pw.length)) && pw.length > 0, "")}</div>`, num(w.reduce((a, r) => a + Number(r.interactions || 0), 0)), esc(fmtD(last.day))];
   });
-  table("tblSocial", [{ t: "Netzwerk" }, { t: "Follower", r: 1 }, { t: "+7 T", r: 1 }, { t: "Reichweite 7 T", r: 1 }, { t: "Interakt. 7 T", r: 1 }, { t: "Stand" }], rows, errTxt("social", "Noch keine Social-Daten im Cockpit."));
+  table("tblSocial", [{ t: T("Netzwerk") }, { t: T("Follower"), r: 1 }, { t: "+ " + lbl, r: 1 }, { t: T("Reichweite") + " " + lbl, r: 1 }, { t: T("Interaktionen") + " " + lbl, r: 1 }, { t: T("Stand") }], rows, errTxt("social", T("Noch keine Social-Daten im Cockpit.")));
 }
 
 function renderSync(runs, conn) {
-  const health = {}; syncHealth(runs, conn).forEach(h => health[h.key] = h.lvl);
-  const last = {}; runs.forEach(r => { if (!last[r.source]) last[r.source] = r; });
   const f = F(["sync_red", "sync_yel", "sync_ok"]);
   const want = f ? { sync_red: "red", sync_yel: "yellow", sync_ok: "green" }[f.id] : null;
-  const rows = Object.values(last).sort((a, b) => ago(a.finished_at) - ago(b.finished_at)).map(r => {
-    const m = ago(r.finished_at), lvl = health[String(r.source).toLowerCase()];
-    const st = lvl === "red" ? pill(r.ok ? "veraltet" : "Fehler", "p-bad") : lvl === "yellow" ? pill("veraltet", "p-warn") : lvl === "green" ? pill("ok", "p-ok") : pill(r.ok ? "einmalig" : "Fehler", r.ok ? "p-off" : "p-bad");
-    return { hl: !!want && lvl === want, c: [esc(r.source), esc(fmtDT(r.finished_at)) + `<div class="small muted">vor ${agoTxt(m)}</div>`, num(r.rows_written), st] };
-  });
+  // Zeilen kommen aus syncHealth, damit auch eine Quelle erscheint, von der gar kein Lauf vorliegt.
+  const rows = syncHealth(runs, conn).filter(h => !h.key.startsWith("conn:"))
+    .sort((a, b) => ({ red: 0, yellow: 1, green: 2 })[a.lvl] - ({ red: 0, yellow: 1, green: 2 })[b.lvl] || b.m - a.m)
+    .map(h => {
+      const r = h.r;
+      const st = h.miss ? pill(T("nie gelaufen"), "p-bad")
+        : h.lvl === "red" ? pill(r.ok ? T("veraltet") : T("Fehler"), "p-bad")
+        : h.lvl === "yellow" ? pill(T("veraltet"), "p-warn")
+        : h.lvl === "green" ? pill("ok", "p-ok") : pill(r.ok ? T("einmalig") : T("Fehler"), r.ok ? "p-off" : "p-bad");
+      return { hl: !!want && h.lvl === want, c: [
+        esc(h.key),
+        r ? esc(fmtDT(r.finished_at)) + `<div class="small muted">vor ${agoTxt(h.m)}</div>` : `<span class="muted">–</span>`,
+        r ? num(r.rows_written) : `<span class="muted">–</span>`, st] };
+    });
   table("tblSync", [{ t: "Quelle" }, { t: "Letzter Lauf" }, { t: "Zeilen", r: 1 }, { t: "Status" }], rows, errTxt("runs", "Noch keine Sync-Läufe."));
   filterChip("f-sync", f);
   const cls = (s) => s === "live" ? "p-ok" : s === "error" ? "p-bad" : "p-off";
@@ -2919,19 +3208,21 @@ function renderQuellen(d) {
   staleNote("card-dhl", newest(dhl, "fetched_at"));
 
   // --- idealo ---
-  const idl = d.idealo || [], d30 = addDays(t, -29), d7 = addDays(t, -6);
-  const in30 = idl.filter(r => r.day >= d30), in7 = idl.filter(r => r.day >= d7);
+  const idl = d.idealo || [];
+  const [rf, rt] = rangeDays(), Pq = prevDays(rf, rt), rLbl = rangeLbl();
+  const rDaysQ = daysList(rf, rt), sparkDays = rDaysQ.length >= 7 ? rDaysQ : daysList(addDays(rt, -13), rt);
+  const in30 = idl.filter(r => r.day >= rf && r.day <= rt), in7 = in30;
   const sm = (arr, k) => arr.reduce((a, r) => a + Number(r[k] || 0), 0);
   const cost30 = in30.some(r => r.cost_eur != null) ? eur(sm(in30, "cost_eur"), 2) : "–";
   const B = Q.idealoBudget, bp = Q.idealoPct, bc = bp >= RULE.IDEALO_RED_PCT ? "red" : bp >= RULE.IDEALO_YELLOW_PCT ? "yellow" : "";
   $("idealoKpis").innerHTML = state.err.idealo ? "" : [
     mini("Budget verbraucht", B ? pct(bp) : "–", bc, B ? `${eur(B.used)} von ${eur(B.cap)} · Stand ${fmtD(B.day)}` : "kein Stand diesen Monat"),
-    mini("Klicks 7 T", num(sm(in7, "clicks")), "", `30 T: ${num(sm(in30, "clicks"))}`),
-    mini("Kosten 30 T", cost30, "", "Bericht liefert Kosten noch nicht je Tag"),
-    mini("Bestellungen 30 T", num(sm(in30, "orders")), "", `Umsatz ${eur(sm(in30, "revenue_eur"))}`)].join("");
-  const days30 = []; for (let i = 29; i >= 0; i--) days30.push(addDays(t, -i));
+    mini(T("Klicks") + " " + rLbl, num(sm(in7, "clicks")), "", ""),
+    mini(T("Kosten") + " " + rLbl, cost30, "", T("Bericht liefert Kosten noch nicht je Tag")),
+    mini(T("Bestellungen") + " " + rLbl, num(sm(in30, "orders")), "", `${T("Umsatz")} ${eur(sm(in30, "revenue_eur"))}`)].join("");
+  const days30 = sparkDays;
   const cm = {}; idl.forEach(r => cm[r.day] = Number(r.clicks || 0));
-  $("idealoSpark").innerHTML = idl.length ? `<div class="small muted">Klicks je Tag · 30 T</div>` + spark(days30.map(x => cm[x] || 0), "var(--gold)") : "";
+  $("idealoSpark").innerHTML = idl.length ? `<div class="small muted">${esc(T("Klicks je Tag"))} · ${esc(rLbl)}</div>` + spark(days30.map(x => cm[x] || 0), "var(--gold)") : "";
   table("tblIdealo", [{ t: "Tag" }, { t: "Klicks", r: 1 }, { t: "Best.", r: 1 }, { t: "Umsatz", r: 1 }],
     [...in7].reverse().map(r => [esc(fmtD(r.day)), r.clicks == null ? `<span class="muted">–</span>` : num(r.clicks), num(r.orders), eur(r.revenue_eur)]),
     errTxt("idealo", "Noch keine idealo-Daten im Cockpit."));
@@ -2954,16 +3245,16 @@ function renderQuellen(d) {
   // --- Shop-Traffic (Shopify, Ersatz für GA4) ---
   const tr = (d.traffic || []).filter(r => r.source === "shopify"), tm = {}; tr.forEach(r => tm[r.day] = r);
   const win = (a, b) => tr.filter(r => r.day >= a && r.day <= b);
-  const y = addDays(t, -1), w7 = win(addDays(t, -7), y), p7 = win(addDays(t, -14), addDays(t, -8));
+  const y = addDays(t, -1), w7 = win(rf, rt), p7 = Pq ? win(Pq[0], Pq[1]) : [];
   const ss = (arr, k) => arr.reduce((a, r) => a + Number(r[k] || 0), 0);
   const cr = (arr) => ss(arr, "sessions") ? ss(arr, "completed_sessions") / ss(arr, "sessions") * 100 : 0;
   const last = tm[t] || tm[y];
   $("trafficKpis").innerHTML = state.err.traffic ? "" : !tr.length ? "" : [
-    mini("Sitzungen heute", num(last ? last.sessions : 0), "", last ? `Stand ${fmtD(last.day)}` : ""),
-    mini("Sitzungen 7 T", num(ss(w7, "sessions")), "", trend(ss(w7, "sessions"), ss(p7, "sessions"), p7.length >= 7, "vs. Vorwoche")),
-    mini("Conversion 7 T", pct(cr(w7), 2), "", `Vorwoche ${pct(cr(p7), 2)}`),
-    mini("Warenkorb → Kasse 7 T", `${num(ss(w7, "cart_sessions"))} → ${num(ss(w7, "checkout_sessions"))}`, "", `${num(ss(w7, "completed_sessions"))} abgeschlossen`)].join("");
-  $("trafficSpark").innerHTML = tr.length ? `<div class="small muted">Sitzungen je Tag · 30 T (gestrichelt = laufender Tag)</div>` + spark(days30.map(x => tm[x] ? Number(tm[x].sessions) : 0), "var(--txt)", { partialLast: true })
+    mini(T("Sitzungen heute"), num(last ? last.sessions : 0), "", last ? `${T("Stand")} ${fmtD(last.day)}` : ""),
+    mini(T("Sitzungen") + " " + rLbl, num(ss(w7, "sessions")), "", trend(ss(w7, "sessions"), ss(p7, "sessions"), p7.length > 0, T("vs. Vorperiode"))),
+    mini(T("Conversion") + " " + rLbl, pct(cr(w7), 2), "", p7.length ? `${T("Vorperiode")} ${pct(cr(p7), 2)}` : ""),
+    mini(T("Warenkorb → Kasse") + " " + rLbl, `${num(ss(w7, "cart_sessions"))} → ${num(ss(w7, "checkout_sessions"))}`, "", `${num(ss(w7, "completed_sessions"))} ${T("abgeschlossen")}`)].join("");
+  $("trafficSpark").innerHTML = tr.length ? `<div class="small muted">${esc(T("Sitzungen je Tag"))} · ${esc(rLbl)}</div>` + spark(days30.map(x => tm[x] ? Number(tm[x].sessions) : 0), "var(--txt)", { partialLast: rt >= t })
     : `<div class="${state.err.traffic ? "err" : "empty"}">${esc(errTxt("traffic", "Noch keine Traffic-Daten im Cockpit."))}</div>`;
 
   // --- Tools & Credits ---
@@ -2980,7 +3271,7 @@ function renderQuellen(d) {
     errTxt("tools", "Noch keine Tool-Daten im Cockpit."));
 
   // --- Signale aus Postfächern ---
-  const sig = d.sig || [], src = ["idealo", "DHL", "Qogita", "eSagu", "Metricool", "Higgsfield", "Grok"];
+  const sig = (d.sig || []).filter(r => inDay(r._day, rf, rt)), src = ["idealo", "DHL", "Qogita", "eSagu", "Metricool", "Higgsfield", "Grok"];
   const by = {}; sig.forEach(r => { const b = by[r.quelle] ||= { n: 0, hoch: 0, last: null }; b.n++; if (r.schwere === "hoch") b.hoch++; if (!b.last || r.received_at > b.last) b.last = r.received_at; });
   $("sigKpis").innerHTML = state.err.sig ? "" : ["idealo", "Qogita", "eSagu", "Metricool"].map(q => { const b = by[q] || { n: 0, hoch: 0 }; return mini(q, num(b.n), b.hoch ? "red" : "", b.hoch ? `${b.hoch} hoch` : b.last ? `zuletzt ${fmtD(b.last.slice(0, 10))}` : "keine"); }).join("");
   const sevCls = { hoch: "p-bad", mittel: "p-warn", info: "p-off" }, sevR = { hoch: 0, mittel: 1, info: 2 };
