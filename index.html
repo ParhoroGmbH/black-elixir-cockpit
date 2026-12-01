@@ -3599,13 +3599,8 @@ sb.auth.getSession().then(({ data }) => { if (!data.session) showLogin(); });
     set("lgToneLbl", "Klang"); [...el("lgTone").options].forEach((o, i) => { o.textContent = o.value === "m" ? T("Münze") : T("Klang " + i); });
     set("lgNLbl", "Live-Bestellungen heute"); set("lgSumLbl", "Live-Summe heute"); set("lgLastLbl", "Zuletzt eingegangen"); set("lgTopLbl", "Länder · 30 Tage");
   }
-  function add(row, live) {
-    if (!row || !row.order_ref || !row.created_at) return false;
-    const known = S.orders.has(row.order_ref);
-    S.orders.set(row.order_ref, row);
-    // Klingeln nur einmal je Bestellung und nie für den Bestand beim Laden
-    if (known || !live || Date.now() - Date.parse(row.created_at) > 15 * 60000) return false;
-    // Erst heranzoomen (0,9 s), dann fliegt die Linie; nach 7,5 s zoomt die Kugel von selbst zurueck
+  // Erst heranzoomen (0,9 s), dann fliegt die Linie; nach 7,5 s zoomt die Kugel von selbst zurueck
+  function fly(row) {
     const ll = spot(row); S.pulses.push({ ll, t0: performance.now() + (reduce ? 0 : 900) });
     if (ll) {
       const a = vec(...ll), b = vec(...SHOP), d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
@@ -3614,6 +3609,18 @@ sb.auth.getSession().then(({ data }) => { if (!data.session) showLogin(); });
       S.target = [(ll[0] + SHOP[0]) / 2, Math.max(-55, Math.min(55, (ll[1] + SHOP[1]) / 2 - 12 / S.zt))]; S.hold = 0;
       if (reduce) { S.zoom = S.zt; S.lon = S.target[0]; S.lat = S.target[1]; clearTimeout(S.zT); S.zT = setTimeout(() => { S.zoom = S.zt = S.base; S.autoUntil = 0; draw(performance.now()); }, 7500); }
     }
+  }
+  function add(row, live) {
+    if (!row || !row.order_ref || !row.created_at) return false;
+    const old = S.orders.get(row.order_ref), age = Date.now() - Date.parse(row.created_at);
+    S.orders.set(row.order_ref, row);
+    // Amazon meldet neue Bestellungen zuerst ohne Adresse: Ton und Hinweis sofort, die Linie erst, wenn das Bundesland
+    // nachkommt (per Abruf alle 60 s, innerhalb einer Stunde).
+    // ponytail: kommt das Bundesland nie (ca. 2 %), gibt es fuer diese Bestellung keine Linie.
+    if (old) { if (live && !old.region && row.region && age < 60 * 60000) { fly(row); if (reduce) draw(performance.now()); } return false; }
+    // Klingeln nur einmal je Bestellung und nie für den Bestand beim Laden
+    if (!live || age > 15 * 60000) return false;
+    if (!(row.channel === "Amazon" && row.country === "DE" && !row.region)) fly(row);
     const toast = el("lgToast"); toast.textContent = T("Neue Bestellung") + " · " + (row.channel || "Shopify") + " · " + cname(row.country) + " · " + eur(row.total, 2);
     toast.classList.add("show"); clearTimeout(S.toastT); S.toastT = setTimeout(() => toast.classList.remove("show"), 5000);
     chime(); if (reduce) draw(performance.now());
