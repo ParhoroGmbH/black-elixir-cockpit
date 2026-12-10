@@ -1348,7 +1348,7 @@ body.intro #homeStrip>.card{animation-delay:.18s}
     <div class="card s6" id="card-conn"><h3>Verbindungen</h3><p class="sub" id="connSub" style="margin:-6px 0 10px">„Verbinden“ bringt dich zur richtigen Stelle; verbunden wird es erst, wenn du dort den Schlüssel holst und ihn mir zum Eintragen gibst.</p><div class="scroll tall"><table class="tbl" id="tblConn"></table></div><div id="arrive"></div></div>
     <div class="card s12" id="card-tools"><h3>Tools &amp; Credits</h3><div class="kgrid" id="toolKpis"></div><div class="scroll"><table class="tbl" id="tblTools"></table></div></div>
   </div>
-  <div class="foot">Angemeldet als <span id="who"></span> · Live aus Supabase (black-elixir-cockpit) · Beträge netto in € (de-DE) · Zeiten Europe/Berlin · Auto-Aktualisierung alle 5 Min.</div>
+  <div class="foot">Angemeldet als <span id="who"></span> · Live aus Supabase (black-elixir-cockpit) · Beträge netto in €, brutto dort, wo es dasteht (de-DE) · Zeiten Europe/Berlin · Auto-Aktualisierung alle 5 Min.</div>
   </main>
   </div>
   </div>
@@ -1410,7 +1410,7 @@ const I18N = {
     "Wachstum": "Growth", "Verbindungen": "Connections", "Geschäft": "Business", "Betrieb": "Operations", "System": "System", "Offene Bestellungen": "Open orders", "Dringend (rot)": "Urgent (red)", "Wartet auf Freigabe": "Awaiting approval", "Bestseller ausverkauft": "Bestsellers sold out", "älteste": "oldest", "Tg.": "days", "zum Beachten": "to watch", "Anfragen der Bots": "requests from bots", "mit Reichweite < 14 T": "with cover < 14 d",
     "Alarm": "Alarm", "Systempuls": "System pulse", "Pause": "Pause", "Fortsetzen": "Resume", "Unruhig": "Restless", "Alles ruhig": "All calm", "weitere": "more", "Ausblenden": "Hide", "ausgeblendet": "hidden", "Alle zeigen": "Show all", "Was ist dringend?": "What's urgent?","dringend": "urgent", "beachten": "to watch", "ok": "ok",
     "Mehr anzeigen": "Show more", "zum Beachten": "to watch", "Weniger anzeigen": "Show less", "Ansehen": "View",
-    "Umsatz netto": "Net sales", "Rechnungen & Zahlungserinnerungen": "Invoices & payment reminders", "Offene Bestellungen": "Open orders",
+    "Umsatz netto": "Net sales", "Brutto": "Gross", "brutto {x}": "gross {x}", "Beträge netto in €, brutto dort, wo es dasteht (de-DE)": "Amounts net in €, gross where stated (de-DE)", "Rechnungen & Zahlungserinnerungen": "Invoices & payment reminders", "Offene Bestellungen": "Open orders",
     "Retouren, Zahlung, Versand": "Returns, payment, shipping", "Marktplätze · Kontozustand": "Marketplaces · account health",
     "Bestand & Lagerwert": "Stock & inventory value", "Produkte · 30 Tage": "Products · 30 days", "Social": "Social",
     "Quellen & Tools": "Sources & tools", "Datenstand & Verbindungen": "Data status & connections",
@@ -1459,7 +1459,7 @@ const I18N = {
     "Wachstum": "النمو", "Verbindungen": "الاتصالات", "Geschäft": "العمل", "Betrieb": "التشغيل", "System": "النظام", "Offene Bestellungen": "طلبات مفتوحة", "Dringend (rot)": "عاجل (أحمر)", "Wartet auf Freigabe": "بانتظار الموافقة", "Bestseller ausverkauft": "الأكثر مبيعاً نفد", "älteste": "الأقدم", "Tg.": "يوم", "zum Beachten": "للمتابعة", "Anfragen der Bots": "طلبات من البوتات", "mit Reichweite < 14 T": "يكفي أقل من 14 يوماً",
     "Alarm": "إنذار", "Systempuls": "نبض النظام", "Pause": "إيقاف مؤقت", "Fortsetzen": "استئناف", "Unruhig": "غير هادئ", "Alles ruhig": "كل شيء هادئ", "weitere": "أخرى", "Ausblenden": "إخفاء", "ausgeblendet": "مخفي", "Alle zeigen": "إظهار الكل", "Was ist dringend?": "ما المستعجل؟","dringend": "مستعجل", "beachten": "للمتابعة", "ok": "سليم",
     "Mehr anzeigen": "عرض المزيد", "zum Beachten": "للمتابعة", "Weniger anzeigen": "عرض أقل", "Ansehen": "عرض",
-    "Umsatz netto": "صافي المبيعات", "Rechnungen & Zahlungserinnerungen": "الفواتير وتذكيرات الدفع", "Offene Bestellungen": "الطلبات المفتوحة",
+    "Umsatz netto": "صافي المبيعات", "Brutto": "شامل الضريبة", "brutto {x}": "شامل الضريبة {x}", "Beträge netto in €, brutto dort, wo es dasteht (de-DE)": "المبالغ صافية باليورو، وشاملة الضريبة حيث يُذكر ذلك", "Rechnungen & Zahlungserinnerungen": "الفواتير وتذكيرات الدفع", "Offene Bestellungen": "الطلبات المفتوحة",
     "Retouren, Zahlung, Versand": "المرتجعات والدفع والشحن", "Marktplätze · Kontozustand": "المنصات · حالة الحسابات",
     "Bestand & Lagerwert": "المخزون وقيمته", "Produkte · 30 Tage": "المنتجات · 30 يوماً", "Social": "التواصل الاجتماعي",
     "Quellen & Tools": "المصادر والأدوات", "Datenstand & Verbindungen": "حالة البيانات والاتصالات",
@@ -1893,7 +1893,7 @@ async function load() {
     // einmal großzügig geholt und danach im Browser gefiltert – so kostet ein Zeitfilter keine neue Abfrage.
     const from60 = addDays(today, -WIN_DAYS), mailFrom = new Date(Date.now() - WIN_DAYS * 864e5).toISOString();
     const [sales, prod, inv, oo, inbox, tasks, social, runs, runsD, conn, kpi, dhl, traffic, idealo, qogita, tools, sig, ship, frei, auftr, eanRows] = await Promise.all([
-      safe("sales", fetchAll(() => sb.from("sales_daily").select("day,channel,orders,net_sales").gte("day", from60).order("day"))),
+      safe("sales", fetchAll(() => sb.from("sales_daily").select("day,channel,orders,net_sales,total_sales").gte("day", from60).order("day"))),
       safe("prod", fetchAll(() => sb.from("product_sales_30d").select("product,channel,net_sales,orders").order("product").order("channel"))),
       safe("inv", fetchAll(() => sb.from("inventory").select("product,source,title,stock,sold_30d,stock_value,sku,unit_cost,ean").eq("source", "jtl").order("product"))),
       safe("oo", fetchAll(() => sb.from("open_orders").select("order_ref,channel,created_at,items,total,financial_status").eq("is_open", true).order("created_at"))),
@@ -2403,17 +2403,17 @@ setLang(LANG, true);
 function renderGreet(U, red) {
   const el = $("greet"); if (!el || !state.sales) return;
   const h = Number(new Intl.DateTimeFormat("de-DE", { timeZone: TZ, hour: "numeric", hour12: false }).format(new Date()));
-  const td = state.sales.filter(r => r.day === state.today), net = td.reduce((a, r) => a + Number(r.net_sales || 0), 0), ord = td.reduce((a, r) => a + Number(r.orders || 0), 0);
+  const td = state.sales.filter(r => r.day === state.today), net = td.reduce((a, r) => a + Number(r.net_sales || 0), 0), gro = td.reduce((a, r) => a + Number(r.total_sales || 0), 0), ord = td.reduce((a, r) => a + Number(r.orders || 0), 0);
   const yel = U.filter(u => u.lvl === "yellow").length, B = (x) => `<b><bdi dir="ltr">${x}</bdi></b>`, R = (x) => `<b style="color:var(--bad)">${x}</b>`;
   const G = {
     de: () => { const hi = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend";
-      return `<span class="hi">${hi}, Ihssan.</span>Heute bisher ${B(eur(net))} aus <b>${num(ord)} Bestellungen</b>. ` +
+      return `<span class="hi">${hi}, Ihssan.</span>Heute bisher ${B(eur(gro))} brutto (${eur(net)} netto) aus <b>${num(ord)} Bestellungen</b>. ` +
         (red ? `${R(`${red} ${red === 1 ? "Sache braucht" : "Dinge brauchen"} dich jetzt`)}${yel ? `, ${yel} im Blick behalten` : ""} – der Rest läuft.` : yel ? `Nichts Dringendes – ${yel} im Blick behalten.` : "Alles ruhig. Der Laden läuft."); },
     en: () => { const hi = h < 5 ? "Good night" : h < 11 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-      return `<span class="hi">${hi}, Ihssan.</span>So far today ${B(eur(net))} from <b>${num(ord)} orders</b>. ` +
+      return `<span class="hi">${hi}, Ihssan.</span>So far today ${B(eur(gro))} gross (${eur(net)} net) from <b>${num(ord)} orders</b>. ` +
         (red ? `${R(`${red} ${red === 1 ? "thing needs" : "things need"} you now`)}${yel ? `, ${yel} to keep an eye on` : ""} – the rest is running.` : yel ? `Nothing urgent – ${yel} to keep an eye on.` : "All calm. The shop is running."); },
     ar: () => { const hi = h < 11 && h >= 5 ? "صباح الخير" : h >= 5 && h < 18 ? "نهارك سعيد" : "مساء الخير";
-      return `<span class="hi">${hi} يا إحسان.</span>مبيعات اليوم حتى الآن ${B(eur(net))} من <b><bdi dir="ltr">${num(ord)}</bdi> طلب</b>. ` +
+      return `<span class="hi">${hi} يا إحسان.</span>مبيعات اليوم حتى الآن ${B(eur(gro))} شامل الضريبة (<bdi dir="ltr">${eur(net)}</bdi> صافي) من <b><bdi dir="ltr">${num(ord)}</bdi> طلب</b>. ` +
         (red ? `${R(`<bdi dir="ltr">${red}</bdi> ${red === 1 ? "أمر يحتاجك" : "أمور تحتاجك"} الآن`)}${yel ? `، و<bdi dir="ltr">${yel}</bdi> للمتابعة` : ""}، والباقي ماشٍ.` : yel ? `لا شيء مستعجل، <bdi dir="ltr">${yel}</bdi> للمتابعة.` : "كل شيء هادئ. المتجر يعمل."); },
   };
   el.innerHTML = (G[LANG] || G.de)();
@@ -2695,7 +2695,7 @@ function renderSales() {
   const t = state.today, y = addDays(t, -1), rows = state.sales;
   const fetchStart = addDays(t, -WIN_DAYS);
   const inR = (a, b) => (r) => r.day >= a && r.day <= b;
-  const sum = (f, list = rows) => list.filter(f).reduce((a, r) => ({ n: a.n + Number(r.net_sales || 0), o: a.o + Number(r.orders || 0) }), { n: 0, o: 0 });
+  const sum = (f, list = rows) => list.filter(f).reduce((a, r) => ({ n: a.n + Number(r.net_sales || 0), g: a.g + Number(r.total_sales || 0), o: a.o + Number(r.orders || 0) }), { n: 0, g: 0, o: 0 });
 
   // Gewählter Zeitraum und die gleich lange Vorperiode davor
   const [rf, rt] = rangeDays(), P = prevDays(rf, rt), rDays = daysList(rf, rt);
@@ -2725,7 +2725,7 @@ function renderSales() {
     ? `<span class="k muted">${T("gestern")}</span> <b class="num">${eur(sy.n)}</b>`
     : trend(cur.n, prv.n, okP, T("vs. Vorperiode"), missTxt);
   $("kpis").innerHTML = [
-    kpiCard(rangeLbl(), eur(cur.n), headDelta, ordTxt, spark(daily, "var(--txt)", { partialLast: hasToday })),
+    kpiCard(rangeLbl(), eur(cur.n), headDelta, TT("brutto {x}", { x: eur(cur.g) }) + " · " + ordTxt, spark(daily, "var(--txt)", { partialLast: hasToday })),
     kpiCard("Bestellungen", num(cur.o), trend(cur.o, prv.o, okP, T("vs. Vorperiode"), missTxt), TT("Ø {x} je Tag", { x: num(Math.round(cur.o / Math.max(1, rDays.length))) }), spark(dailyO, "var(--txt)", { partialLast: hasToday })),
     kpiCard("Ø Bestellwert", eur(aovC), trend(aovC, aovP, okP && prv.o > 0, T("vs. Vorperiode"), missTxt), T("netto je Bestellung · Linie = gleitend 7 T"), spark(aovSer, "var(--txt)"), "only-verkauf"),
     kpiCard("Bester Tag", eur(rSer[bestI] || 0), "", rSer.length ? fmtD(rDays[bestI]) : "–", spark(rSer, "var(--gold)", { partialLast: hasToday }), "only-verkauf"),
@@ -2812,11 +2812,11 @@ function renderSales() {
   // sie folgt dem Zeitfilter der Seite, damit nicht zwei Zeiträume nebeneinander gelten.
   $("segPeriod").innerHTML = "";
   const f = inR(rf, rt);
-  const by = {}; rows.filter(f).forEach(r => { const c = by[r.channel] ||= { n: 0, o: 0 }; c.n += Number(r.net_sales || 0); c.o += Number(r.orders || 0); });
+  const by = {}; rows.filter(f).forEach(r => { const c = by[r.channel] ||= { n: 0, g: 0, o: 0 }; c.n += Number(r.net_sales || 0); c.g += Number(r.total_sales || 0); c.o += Number(r.orders || 0); });
   const list = Object.entries(by).filter(([, v]) => v.n || v.o).sort((a, b) => b[1].n - a[1].n); const totP = list.reduce((a, [, v]) => a + v.n, 0) || 1;
-  table("tblChannels", [{ t: T("Kanal") }, { t: T("Netto"), r: 1 }, { t: T("Best."), r: 1 }, { t: T("Anteil"), r: 1 }, { t: T("Trend"), r: 1 }],
+  table("tblChannels", [{ t: T("Kanal") }, { t: T("Netto"), r: 1 }, { t: T("Brutto"), r: 1 }, { t: T("Best."), r: 1 }, { t: T("Anteil"), r: 1 }, { t: T("Trend"), r: 1 }],
     list.map(([c, v]) => { const mine = rows.filter(r => r.channel === c); const a = v.n, b = P ? sum(inR(P[0], P[1]), mine).n : 0;
-      return [`<span style="--pc:${pc(c)};display:inline-flex;align-items:center;gap:7px"><i class="sw"></i>${esc(c)}</span>`, eur(v.n), num(v.o), pct(v.n / totP * 100), trend(a, b, P ? covered([c], P[0]) : false, "")]; }),
+      return [`<span style="--pc:${pc(c)};display:inline-flex;align-items:center;gap:7px"><i class="sw"></i>${esc(c)}</span>`, eur(v.n), eur(v.g), num(v.o), pct(v.n / totP * 100), trend(a, b, P ? covered([c], P[0]) : false, "")]; }),
     errTxt("sales", T("Keine Umsätze im Zeitraum.")));
   $("chNote").textContent = rangeLbl() + (hasToday ? " · " + T("heute ist ein laufender Tag") : "");
 }
@@ -3498,7 +3498,7 @@ html #liveGlobe .lg-toast{border-color:rgba(255,255,255,.25);color:#f5f5f7;backg
     ["Vergrößern", "Zoom in", "تكبير"], ["Verkleinern", "Zoom out", "تصغير"],
     ["Klang 1", "Chime 1", "رنة 1"], ["Klang 2", "Chime 2", "رنة 2"], ["Klang 3", "Chime 3", "رنة 3"],
     ["Live-Bestellungen heute", "Live orders today", "الطلبات المباشرة اليوم"],
-    ["Live-Summe heute", "Live total today", "مجموع المباشر اليوم"],
+    ["Live-Summe heute · brutto", "Live total today · gross", "مجموع المباشر اليوم · شامل الضريبة"],
     ["Zuletzt eingegangen", "Latest orders", "آخر الطلبات"],
     ["Länder · 30 Tage", "Countries · 30 days", "البلدان · 30 يوم"],
     ["Neue Bestellung", "New order", "طلب جديد"],
@@ -3806,7 +3806,7 @@ void main(){
     set("lgSound", soundOn ? "Ton an · stumm schalten" : "Ton einschalten"); el("lgSound").setAttribute("aria-pressed", String(soundOn));
     el("lgZin").setAttribute("aria-label", T("Vergrößern")); el("lgZin").title = T("Vergrößern"); el("lgZout").setAttribute("aria-label", T("Verkleinern")); el("lgZout").title = T("Verkleinern");
     set("lgToneLbl", "Klang"); [...el("lgTone").options].forEach((o, i) => { o.textContent = o.value === "m" ? T("Münze") : T("Klang " + i); });
-    set("lgNLbl", "Live-Bestellungen heute"); set("lgSumLbl", "Live-Summe heute"); set("lgLastLbl", "Zuletzt eingegangen"); set("lgTopLbl", "Länder · 30 Tage");
+    set("lgNLbl", "Live-Bestellungen heute"); set("lgSumLbl", "Live-Summe heute · brutto"); set("lgLastLbl", "Zuletzt eingegangen"); set("lgTopLbl", "Länder · 30 Tage");
   }
   // Erst heranzoomen (0,9 s), dann fliegt die Linie; nach 7,5 s zoomt die Kugel von selbst zurueck
   function fly(row) {
